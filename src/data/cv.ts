@@ -26,14 +26,13 @@ export const experience: Stop[] = [
     id: 'microsoft',
     from: 'January 2026',
     to: 'now',
-    title: 'Software engineer',
+    title: 'Software Engineer',
     org: 'Microsoft',
-    detail: 'Working on Azure Storage buildout.',
   },
   {
     id: 'jwx',
     from: 'July 2023',
-    to: '2025',
+    to: 'December 2025',
     title: 'Mid-level software engineer',
     org: 'Connatix, now JWX, Cluj-Napoca',
     detail:
