@@ -5,7 +5,7 @@ import Board from '../components/Board.astro';
 import Ticket from '../components/Ticket.astro';
 import Poster from '../components/Poster.astro';
 import BriefCalendar from '../components/minis/BriefCalendar.astro';
-import PortfolioChart from '../components/minis/PortfolioChart.astro';
+import PortfolioHome from '../components/minis/PortfolioHome.astro';
 import Candles from '../components/minis/Candles.astro';
 import GameShots from '../components/minis/GameShots.astro';
 import { hero } from '../data/site';
@@ -54,7 +54,7 @@ const rows = projects.map((p) => ({
         {projects.map((p) => (
           <Ticket project={p} stub={p.id === 'daily-brain-brief' ? { code: briefTime, status: briefStatus, note: briefNote } : undefined}>
             {p.mini === 'brief' && <BriefCalendar editions={brief.editions} archive={BRIEF_ARCHIVE} />}
-            {p.mini === 'chart' && <PortfolioChart />}
+            {p.mini === 'home' && p.home && <PortfolioHome screens={p.home} />}
             {p.mini === 'candles' && <Candles />}
             {p.mini === 'shots' && p.shots && <GameShots shots={p.shots} />}
           </Ticket>

@@ -1,0 +1,69 @@
+---
+import { Picture } from 'astro:assets';
+import type { HomeScreens } from '../../data/projects';
+
+interface Props {
+  screens: HomeScreens;
+}
+
+const { desktop, phone, zooms } = Astro.props.screens;
+---
+
+<div class="mini mini-home" data-mini="home">
+  <div class="pvw" data-view="auto" data-w={desktop.src.width} data-h={desktop.src.height}>
+    <div class="pvw-top">
+      <div class="pvw-switch" role="group" aria-label="Version of the app">
+        <button type="button" data-act="view" data-show="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" data-act="view" data-show="phone" aria-pressed="false">Phone</button>
+      </div>
+      <span class="pvw-tag">Sample data</span>
+    </div>
+
+    <div class="pvw-desk">
+      <div class="pvw-window">
+        <div class="pvw-bar" aria-hidden="true">
+          <span class="pvw-dots"><i></i><i></i><i></i></span>
+          <span class="pvw-url">Portfolio Viewer</span>
+        </div>
+        <div class="pvw-scroll" tabindex="0" role="region" aria-label="Portfolio Viewer home page, desktop version. Scroll to explore it.">
+          <div class="pvw-page">
+            <Picture
+              src={desktop.src}
+              alt={desktop.alt}
+              widths={[720, 1080, desktop.src.width]}
+              sizes={`${desktop.src.width}px`}
+              formats={['avif', 'webp']}
+              quality={82}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="pvw-zoom" role="group" aria-label="Zoom the page">
+        {zooms.map((z) => (
+          <button type="button" data-act="zoom" data-zoom={z.id} data-rect={z.rect?.join(' ')} aria-pressed={z.rect ? 'false' : 'true'}>{z.label}</button>
+        ))}
+      </div>
+      <p class="pvw-hint">Scroll inside the window, or zoom into a part of the page.</p>
+    </div>
+
+    <figure class="pvw-phone">
+      <div class="pvw-device">
+        <Picture
+          src={phone.src}
+          alt={phone.alt}
+          widths={[390, 585, phone.src.width]}
+          sizes="(max-width: 639px) 300px, 270px"
+          formats={['avif', 'webp']}
+          quality={82}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <figcaption>The phone version, in dark mode.</figcaption>
+    </figure>
+
+    <p class="sr-only" aria-live="polite" data-live></p>
+  </div>
+</div>

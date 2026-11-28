@@ -7,7 +7,7 @@ The four departures, in board order:
 | Project | Link | What the miniature shows |
 | --- | --- | --- |
 | Daily Brain Brief | [Live site](https://zealous-pebble-011362003.5.azurestaticapps.net) | The latest editions from its RSS feed, on a tear-off desk calendar |
-| Portfolio Viewer | None (private app) | Its value-vs-money-put-in chart, with sample data |
+| Portfolio Viewer | None (private app) | Its real home page with sample data: scroll it, zoom into its parts, or see the phone version |
 | Zilele prietenilor | None (private app) | Birthday candles and the gift rule, with made-up friends |
 | Skin Gambit: Own the House | [Free demo on itch.io](https://catinpyjamas.itch.io/skin-gambit-own-the-house-demo) | Two screens from the game |
 

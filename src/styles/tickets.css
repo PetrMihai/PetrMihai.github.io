@@ -198,7 +198,6 @@ html:not(.js) .ticket + .ticket { margin-top: 28px; }
   .t-text .facts { margin-bottom: 22px; }
   .mini { align-self: start; }
   .ticket[data-id="daily-brain-brief"] .t-body { grid-template-columns: minmax(0, 1fr) minmax(0, 0.84fr); }
-  .ticket[data-id="portfolio-viewer"] .t-body { grid-template-columns: minmax(0, 0.74fr) minmax(0, 1.26fr); }
   .stub-in {
     flex: 1;
     display: flex; flex-direction: column; align-items: stretch;
@@ -215,4 +214,14 @@ html:not(.js) .ticket + .ticket { margin-top: 28px; }
   .ticket.is-compact .t-body { grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); }
   .ticket.is-compact .stub-code { font-size: 56px; }
   .ticket.is-compact .cta { font-size: 18px; }
+
+  /* A leading miniature spans the ticket, with the text underneath. */
+  .ticket.is-lead .t-body { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+  .ticket.is-lead .t-text .built { margin-top: 6px; }
+}
+
+/* A ticket whose miniature leads (Portfolio Viewer's home page) shows it first. */
+.ticket.is-lead .t-body > .mini { order: -1; }
+@media (max-width: 899px) {
+  .ticket.is-lead .t-body > .mini { margin: 0 0 22px; }
 }

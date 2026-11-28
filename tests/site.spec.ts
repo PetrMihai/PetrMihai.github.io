@@ -69,6 +69,42 @@ test('a project stop on the line map prints its ticket', async ({ page }) => {
   await expect(page.locator('#tt-portfolio-viewer')).toBeFocused();
 });
 
+test('Portfolio Viewer leads with its home page, to scroll, zoom and see on a phone', async ({ page }, testInfo) => {
+  await ready(page);
+  await page.locator('.dep[data-id="portfolio-viewer"]').click();
+  const ticket = page.locator('#t-portfolio-viewer');
+  const desk = ticket.locator('.pvw-desk');
+  const phone = ticket.locator('.pvw-phone');
+  const scroller = ticket.locator('.pvw-scroll');
+
+  // Narrow screens start on the phone version; wide ones on the desktop page.
+  if (testInfo.project.name === 'phone') {
+    await expect(phone).toBeVisible();
+    await expect(desk).toBeHidden();
+    await ticket.getByRole('button', { name: 'Desktop', exact: true }).click();
+  }
+  await expect(desk).toBeVisible();
+  await expect(phone).toBeHidden();
+  await expect(ticket.getByRole('region', { name: /home page/ })).toBeVisible();
+
+  // The window scrolls from the keyboard.
+  await scroller.focus();
+  await page.keyboard.press('PageDown');
+  await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+
+  // Zooming into a part makes the page bigger than the window, then "Whole page" fits it again.
+  const zoomed = () => scroller.evaluate((el) => el.scrollWidth - el.clientWidth);
+  await ticket.getByRole('button', { name: 'Allocation' }).click();
+  await expect(ticket.getByRole('button', { name: 'Allocation' })).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(zoomed).toBeGreaterThan(0);
+  await ticket.getByRole('button', { name: 'Whole page' }).click();
+  await expect.poll(zoomed).toBeLessThanOrEqual(0);
+
+  await ticket.getByRole('button', { name: 'Phone', exact: true }).click();
+  await expect(phone).toBeVisible();
+  await expect(desk).toBeHidden();
+});
+
 test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 

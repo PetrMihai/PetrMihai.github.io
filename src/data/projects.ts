@@ -2,6 +2,8 @@ import type { ImageMetadata } from 'astro';
 import type { LineId } from './lines';
 import workshopShot from '../assets/game/workshop.jpg';
 import labShot from '../assets/game/lab.jpg';
+import homeDesktop from '../assets/portfolio/home-desktop.png';
+import homePhone from '../assets/portfolio/home-phone.png';
 
 /** Status lamps on the board. Every status is true: see the notes on each project. */
 export type StatusKey = 'ontime' | 'boarding' | 'private';
@@ -32,6 +34,14 @@ export interface Shot {
   caption: string;
 }
 
+/** A web app's real home page: a desktop screenshot to scroll and zoom, and its phone version. */
+export interface HomeScreens {
+  desktop: { src: ImageMetadata; alt: string };
+  phone: { src: ImageMetadata; alt: string };
+  /** Parts of the desktop page to zoom into: [x, y, width, height] in the screenshot's pixels. */
+  zooms: { id: string; label: string; rect?: [number, number, number, number] }[];
+}
+
 export interface Project {
   id: 'daily-brain-brief' | 'portfolio-viewer' | 'zilele-prietenilor' | 'own-the-house';
   name: string;
@@ -47,8 +57,11 @@ export interface Project {
   board: BoardRow;
   stub: { code: string; status: string; lamp: StatusKey; box?: string; note?: string };
   link?: { href: string; label: string; qrLabel?: string };
-  mini: 'brief' | 'chart' | 'candles' | 'shots';
+  mini: 'brief' | 'home' | 'candles' | 'shots';
   shots?: Shot[];
+  home?: HomeScreens;
+  /** The miniature comes first in the ticket, full width. */
+  lead?: boolean;
   /** A smaller ticket: no facts, no QR code. */
   compact?: boolean;
 }
@@ -98,7 +111,25 @@ export const projects: Project[] = [
     ],
     board: { time: 'PRIV', dest: 'PORTFOLIO VIEWER', via: '.NET ANGULAR', status: 'SAMPLE DATA', lamp: 'private' },
     stub: { code: 'PRIV', status: 'Sample data', lamp: 'private', box: 'Private app, shown with sample data.' },
-    mini: 'chart',
+    mini: 'home',
+    lead: true,
+    // Sample data only, in these two screenshots exactly as cropped. Don't add other screenshots of the app.
+    home: {
+      desktop: {
+        src: homeDesktop,
+        alt: "The Portfolio Viewer home page with sample data: net worth with this month's change, the accounts and holdings with sparklines, the XTB Portfolio's value, return and money put in, an allocation map coloured by profit, a chart of value against money put in, and this month's spending.",
+      },
+      phone: {
+        src: homePhone,
+        alt: "The first screen of the phone version in dark mode, with sample data: net worth, the XTB Portfolio's return and money put in, the start of the allocation map, and the bottom navigation.",
+      },
+      zooms: [
+        { id: 'net-worth', label: 'Net worth', rect: [16, 112, 520, 236] },
+        { id: 'allocation', label: 'Allocation', rect: [566, 355, 850, 575] },
+        { id: 'return', label: 'Return chart', rect: [566, 960, 850, 300] },
+        { id: 'page', label: 'Whole page' },
+      ],
+    },
   },
   {
     id: 'zilele-prietenilor',

@@ -4,7 +4,7 @@
 .mini button { cursor: pointer; }
 .mini button[aria-disabled="true"] { cursor: progress; opacity: 0.72; }
 /* Without JavaScript the miniatures show their first state, so their controls are hidden. */
-html:not(.js) .mini [data-act], html:not(.js) .cal-tip, html:not(.js) .pv-hint { display: none; }
+html:not(.js) .mini [data-act], html:not(.js) .cal-tip, html:not(.js) .pvw-hint { display: none; }
 
 /* ---------- Daily Brain Brief: the desk calendar ---------- */
 
@@ -209,54 +209,112 @@ html:not(.js) .mini [data-act], html:not(.js) .cal-tip, html:not(.js) .pv-hint {
 }
 .cd-btn:hover { background: #FFD685; }
 
-/* ---------- Portfolio Viewer: value vs money put in ---------- */
 
-.pv {
-  padding: 14px 16px 12px;
+/* ---------- Portfolio Viewer: the real home page, in a browser window or on a phone ---------- */
+
+.pvw { --focus: #1B2430; color: #1B2430; font-family: 'Inter', var(--f-body); }
+.pvw-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.pvw-switch {
+  display: inline-flex; gap: 2px;
+  padding: 3px;
   border-radius: 10px;
-  background: #fff;
-  color: #1B2430;
-  font-family: 'Inter', var(--f-body);
-  box-shadow: inset 0 0 0 1px #DEE3E8;
+  background: #E3E7EB;
+  box-shadow: inset 0 0 0 1px #D3D9DF;
 }
-.pv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.pv-title { margin: 0; font: 600 15px/1.35 'Inter', var(--f-body); }
-.pv-tag {
+.pvw-switch button {
+  min-height: 38px;
+  padding: 7px 15px;
+  border: 0; border-radius: 7px;
+  background: transparent;
+  color: #3F4A56;
+  font: 600 14.5px/1 'Inter', var(--f-body);
+}
+.pvw-switch button:hover { color: #1B2430; }
+.pvw-switch button[aria-pressed="true"] { background: #fff; color: #1B2430; box-shadow: 0 1px 2px rgba(22, 24, 26, 0.16), 0 0 0 1px #D3D9DF; }
+.pvw-tag {
   flex: none;
-  padding: 5px 9px;
+  padding: 6px 10px;
   border-radius: 999px;
-  background: #EEF2F5;
-  color: #44505D;
+  background: #E8EDF1;
+  color: #3F4A56;
   font: 600 12.5px/1 'Inter', var(--f-body);
 }
-.pv-read {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 14px;
-  margin: 12px 0 6px;
+
+/* The browser window: scroll it like the real page, or zoom into a part. */
+.pvw-window {
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #C8D0D7, 0 16px 30px -18px rgba(22, 24, 26, 0.5);
 }
-.pv-read div { min-width: 0; }
-.pv-read dt { display: flex; align-items: center; gap: 6px; color: #5A6571; font: 400 12.5px/1.2 'Inter', var(--f-body); }
-.pv-read dd { margin: 3px 0 0; font: 600 16px/1.2 'Inter', var(--f-body); font-variant-numeric: tabular-nums; }
-.pv-read dd[data-r="r"] { color: var(--pv-r, #17724B); }
-.sw { flex: none; display: inline-block; width: 14px; height: 0; border-top: 2.5px solid #24384E; }
-.sw-p { border-top: 2px dashed #7C8A99; }
-.sw-r { height: 10px; border: 0; border-radius: 2px; background: rgba(31, 138, 91, 0.3); }
-.pv-plot { margin: 0 -4px; }
-.pv-plot svg { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
-.pv-plot svg:focus-visible { outline: 3px solid #1B2430; outline-offset: 2px; border-radius: 4px; }
-.pv-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
-.pv-hint { margin: 0; color: #5A6571; font: 400 13px/1.35 'Inter', var(--f-body); }
-.pv-btn {
-  flex: none;
+.pvw-bar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px;
+  background: #EDF0F3;
+  border-bottom: 1px solid #D6DCE2;
+}
+/* Balances the dots, so the address sits in the middle. */
+.pvw-bar::after { content: ""; flex: none; width: 42px; }
+.pvw-dots { display: inline-flex; gap: 6px; flex: none; }
+.pvw-dots i { width: 10px; height: 10px; border-radius: 50%; background: #E96A5F; }
+.pvw-dots i + i { background: #EDB94C; }
+.pvw-dots i + i + i { background: #5DBB62; }
+.pvw-url {
+  flex: 0 1 320px; min-width: 0;
+  margin: 0 auto;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #DCE1E6;
+  color: #5A6571;
+  font: 500 12.5px/1.3 'Inter', var(--f-body);
+  text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pvw-scroll {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: auto;
+  background: #fff;
+  scrollbar-width: thin;
+  scrollbar-color: #B9C2CB transparent;
+}
+.pvw-scroll:focus-visible { outline: 3px solid #1B2430; outline-offset: -3px; }
+.pvw-page { width: 100%; }
+.pvw-page picture, .pvw-page img { display: block; }
+.pvw-page img { width: 100%; height: auto; transform-origin: 0 0; }
+.pvw-zoom { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pvw-zoom button {
   min-height: 40px;
   padding: 8px 14px;
-  border: 1px solid #C9D1D9; border-radius: 8px;
+  border: 1px solid #C3CBD3; border-radius: 999px;
   background: #fff;
   color: #1B2430;
   font: 600 14px/1 'Inter', var(--f-body);
 }
-.pv-btn:hover { background: #F3F6F8; }
-@media (min-width: 520px) {
-  .pv-read { grid-template-columns: auto auto auto auto; justify-content: start; gap: 6px 22px; }
+.pvw-zoom button:hover { background: #F1F4F7; }
+.pvw-zoom button[aria-pressed="true"] { border-color: #1B2430; background: #1B2430; color: #fff; }
+.pvw-hint { margin: 8px 0 0; color: #5A6571; font: 400 13.5px/1.4 'Inter', var(--f-body); }
+
+/* The phone version */
+.pvw-phone { display: none; flex-direction: column; align-items: center; gap: 10px; margin: 0; padding: 4px 0 2px; }
+.pvw-device {
+  width: min(100%, 270px);
+  padding: 8px;
+  border-radius: 38px;
+  background: #11161D;
+  box-shadow: 0 0 0 1px #2C333D, inset 0 0 0 1px #343C47, 0 20px 34px -18px rgba(22, 24, 26, 0.6);
+}
+.pvw-device picture, .pvw-device img { display: block; }
+.pvw-device img { width: 100%; height: auto; border-radius: 30px; }
+.pvw-phone figcaption { color: #5A6571; font: 400 13.5px/1.4 'Inter', var(--f-body); }
+
+/* Which version shows: the visitor's choice, or by default the phone on narrow screens. */
+.pvw[data-view="phone"] .pvw-desk { display: none; }
+.pvw[data-view="phone"] .pvw-phone { display: flex; }
+@media (max-width: 639px) {
+  .pvw-scroll { aspect-ratio: 4 / 3; }
+  .pvw-device { width: min(100%, 300px); }
+  .pvw[data-view="auto"] .pvw-desk { display: none; }
+  .pvw[data-view="auto"] .pvw-phone { display: flex; }
 }

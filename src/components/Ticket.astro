@@ -15,7 +15,7 @@ const titleId = `tt-${p.id}`;
 const qr = p.link?.qrLabel && !p.compact ? qrPath(p.link.href) : null;
 ---
 
-<article class:list={['ticket', { 'is-compact': p.compact }]} id={`t-${p.id}`} data-id={p.id} aria-labelledby={titleId}>
+<article class:list={['ticket', { 'is-compact': p.compact, 'is-lead': p.lead }]} id={`t-${p.id}`} data-id={p.id} aria-labelledby={titleId}>
   <div class="t-main">
     <p class="band"><span>{p.kind}</span><span class="issued"></span></p>
     <div class="t-body">

@@ -72,25 +72,39 @@ async function tour(page, mobile) {
   await page.click('#t-daily-brain-brief [data-act="tear"]');
   await wait(1500);
 
-  // 2. Portfolio Viewer: the chart draws itself, then scrub it.
+  // 2. Portfolio Viewer: its home page leads. Zoom into its parts, scroll the window, then see the phone version.
   await choose('portfolio-viewer');
-  await scrollTo('#t-portfolio-viewer .mini', mobile ? 60 : 200);
-  await wait(2200);
-  const plot = page.locator('#t-portfolio-viewer .pv-plot svg');
+  await scrollTo('#t-portfolio-viewer .mini', mobile ? 60 : 150);
+  await wait(1400);
+  const pv = (selector) => page.locator(`#t-portfolio-viewer ${selector}`);
   if (mobile) {
-    await plot.focus();
-    for (let i = 0; i < 5; i++) { await page.keyboard.press('ArrowLeft'); await wait(260); }
-    for (let i = 0; i < 2; i++) { await page.keyboard.press('ArrowRight'); await wait(260); }
+    await wait(1000);
+    await pv('[data-show="desktop"]').click();
+    await wait(1000);
+    await pv('[data-zoom="allocation"]').click();
+    await wait(1400);
+    await pv('[data-zoom="page"]').click();
+    await wait(1000);
+    await pv('[data-show="phone"]').click();
+    await wait(1000);
   } else {
-    const box = await plot.boundingBox();
-    if (box) {
-      for (const f of [0.95, 0.75, 0.55, 0.35, 0.2, 0.6]) {
-        await page.mouse.move(box.x + box.width * f, box.y + box.height * 0.5, { steps: 6 });
-        await wait(280);
-      }
+    await pv('.pvw-scroll').hover();
+    for (let i = 0; i < 3; i++) {
+      await page.mouse.wheel(0, 110);
+      await wait(240);
     }
+    await wait(500);
+    for (const part of ['net-worth', 'allocation', 'return']) {
+      await pv(`[data-zoom="${part}"]`).click();
+      await wait(1400);
+    }
+    await pv('[data-zoom="page"]').click();
+    await wait(1000);
+    await pv('[data-show="phone"]').click();
+    await wait(1500);
+    await pv('[data-show="desktop"]').click();
+    await wait(600);
   }
-  await wait(300);
 
   // 3. Zilele prietenilor: blow out the candles.
   await choose('zilele-prietenilor');
@@ -137,6 +151,24 @@ async function screenshots(browser, errors) {
       await page.click(`.dep[data-id="${id}"]`);
       await page.waitForTimeout(2600);
       await page.locator(`#t-${id}`).screenshot({ path: join(out, `${name}-ticket-${id}.png`) });
+      if (id === 'portfolio-viewer') {
+        // The other states of the home page: the other version, and a zoomed part of the desktop page.
+        const pv = (selector) => page.locator(`#t-portfolio-viewer ${selector}`);
+        if (name === 'phone') {
+          await pv('[data-show="desktop"]').click();
+          await page.waitForTimeout(900);
+          await pv('.pvw').screenshot({ path: join(out, 'phone-portfolio-desktop-version.png') });
+        }
+        await pv('[data-zoom="allocation"]').click();
+        await page.waitForTimeout(900);
+        await pv('.pvw').screenshot({ path: join(out, `${name}-portfolio-zoomed.png`) });
+        await pv('[data-zoom="page"]').click();
+        if (name === 'desktop') {
+          await pv('[data-show="phone"]').click();
+          await page.waitForTimeout(900);
+          await pv('.pvw').screenshot({ path: join(out, 'desktop-portfolio-phone-version.png') });
+        }
+      }
     }
     await page.locator('.p-lines').screenshot({ path: join(out, `${name}-skills-map.png`) });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
