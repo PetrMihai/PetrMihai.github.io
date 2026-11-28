@@ -14,19 +14,19 @@ export const links = {
 };
 
 /** The role line under the name re-flips through these every 6 seconds (until paused). */
-export const roles = ['SOFTWARE ENGINEER', 'AZURE STORAGE, MICROSOFT', '.NET AND ANGULAR'];
+export const roles = ['SOFTWARE ENGINEER', 'AZURE STORAGE, MICROSOFT', 'C#, .NET AND ANGULAR'];
 
 /** What a screen reader hears instead of the rotating role line. */
-export const rolesSpoken = 'Software engineer at Microsoft, working on Azure Storage. Builds with .NET and Angular.';
+export const rolesSpoken = 'Software engineer at Microsoft, working in C# and .NET on Azure Storage. Also builds with Angular.';
 
 export const hero = {
   lede: 'I build backends, web apps, and a newsletter that writes itself.',
   support:
-    'Software engineer at Microsoft, working on Azure Storage. Each departure below is a working miniature of something I built, so try them.',
+    'Software engineer at Microsoft, working in C# and .NET on Azure Storage. Each departure below is a working miniature of something I built, so try them.',
 };
 
 export const meta = {
   title: 'Mihai-Bogdan Petrutiu, software engineer',
   description:
-    'Mihai-Bogdan Petrutiu is a software engineer at Microsoft, working on Azure Storage. Pick a departure to try a working miniature of each project, then read the CV.',
+    'Mihai-Bogdan Petrutiu is a software engineer at Microsoft, working in C# and .NET on Azure Storage. Pick a departure to try a working miniature of each project, then read the CV.',
 };

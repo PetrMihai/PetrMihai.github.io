@@ -171,6 +171,7 @@ async function screenshots(browser, errors) {
       }
     }
     await page.locator('.p-lines').screenshot({ path: join(out, `${name}-skills-map.png`) });
+    await page.locator('.p-work').screenshot({ path: join(out, `${name}-experience.png`) });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (overflow > 0) errors.push(`[${name}] horizontal overflow ${overflow}px`);
     await ctx.close();
