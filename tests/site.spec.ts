@@ -137,3 +137,50 @@ test('keeps private details off the page, and the game copy low-key', async ({ p
     expect(text.toLowerCase(), word).not.toContain(word);
   }
 });
+
+test('keeps room for the first ticket, so the CV below stays put while it prints', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const cvTop = () => page.evaluate(() => document.getElementById('cv')!.getBoundingClientRect().top - innerHeight);
+  // During the board's load flip, before any ticket is printed, the CV starts below the first screen.
+  expect(await cvTop()).toBeGreaterThanOrEqual(0);
+  await page.waitForSelector('html[data-board="ready"]');
+  await expect(page.locator('#t-daily-brain-brief')).toBeVisible();
+});
+
+test('a swipe on the calendar scrolls the page; only the top of the page tears off', async ({ page, context }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone', 'touch only');
+  await ready(page);
+  const stack = page.locator('#t-daily-brain-brief .cal-stack');
+  await stack.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const shown = () => stack.evaluate((el) => el.querySelector<HTMLElement>('.sheet:not([hidden])')?.dataset.label);
+  const today = await shown();
+  const cdp = await context.newCDPSession(page);
+  const swipeDown = async (fromHeight: number) => {
+    const box = (await stack.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height * fromHeight;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 12; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + i * 14 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+
+  const before = await page.evaluate(() => scrollY);
+  await swipeDown(0.7);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(before);
+  expect(await shown()).toBe(today);
+
+  await swipeDown(0.12);
+  await expect.poll(shown).not.toBe(today);
+});
+
+test('prints as a plain CV with every project', async ({ page }) => {
+  await ready(page);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.board')).toBeHidden();
+  await expect(page.locator('.map')).toBeHidden();
+  for (const id of TICKETS) {
+    await expect(page.locator(`#t-${id} .t-title`)).toBeVisible();
+    await expect(page.locator(`#t-${id} .mini`)).toBeHidden();
+  }
+  await expect(page.locator('#cv .p-contact')).toBeVisible();
+});

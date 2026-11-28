@@ -1,14 +1,14 @@
 ---
 import TransitMap from './TransitMap.astro';
 import Timeline from './Timeline.astro';
-import { person } from '../data/site';
+import { person, links } from '../data/site';
 import { lines, moreSkills } from '../data/lines';
 import { about, experience, education, earlier, awards, spokenLanguages, contact } from '../data/cv';
 ---
 
 <section class="poster-frame" id="cv" aria-labelledby="cv-title">
   <div class="poster">
-    <header class="p-head">
+    <header class="p-head" data-site={links.site.replace(/^https?:\/\//, '')}>
       <h2 class="p-title" id="cv-title">CV</h2>
       <p class="p-who"><span class="p-who-n">{person.name}</span><span>{person.title}</span></p>
     </header>

@@ -57,7 +57,7 @@ Keep these rules when you edit:
 - `npm run snapshot:brief` refreshes the saved copy.
 - `BRIEF_OFFLINE=1 npm run build` builds from the saved copy without going online.
 
-Once the site is live, the workflow also rebuilds it every day at 06:30 UTC, after the 06:00 edition, so the calendar shows today's page.
+Once the site is live, the workflow also rebuilds it every day at 06:30 UTC, after the morning edition (which goes out at 07:00 Romanian time), so the calendar shows today's page. The board and the ticket show that 07:00 schedule (`BRIEF_SCHEDULE` in `src/data/projects.ts`), not the feed's nominal 06:00 UTC timestamp.
 
 ## How it's built
 

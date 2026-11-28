@@ -6,17 +6,21 @@ export function initBrief(root: HTMLElement) {
   const stack = $('.cal-stack', root);
   const btn = $<HTMLButtonElement>('[data-act="tear"]', root);
   const tip = $('.cal-tip', root);
+  const grip = $('.cal-grip', root);
   const live = $('[data-live]', root);
   const sheets = $$('.sheet', stack);
   const last = sheets.length - 1;
   let top = 0;
   let busy = false;
 
+  if (window.matchMedia('(pointer: coarse)').matches) tip.textContent = 'Or pull the top of the page down.';
+
   const sync = () => {
     sheets.forEach((s, i) => s.setAttribute('aria-hidden', String(i !== top)));
     const atEnd = top === last;
     btn.textContent = atEnd ? 'Back to today' : 'Tear off a day';
     tip.hidden = atEnd;
+    grip.hidden = atEnd;
   };
   sync();
 
@@ -64,9 +68,11 @@ export function initBrief(root: HTMLElement) {
   }
   btn.addEventListener('click', () => void tear());
 
-  // Drag the page down to tear it off.
+  // Drag the page down to tear it off. Touch and pen drags start only on the top of the page (the grip),
+  // so a swipe anywhere else on the calendar still scrolls the page.
   stack.addEventListener('pointerdown', (e) => {
     if (busy || e.button > 0 || top === last) return;
+    if (e.pointerType !== 'mouse' && !(e.target as Element).closest('.cal-grip')) return;
     const sheet = sheets[top];
     const y0 = e.clientY;
     let done = false;

@@ -8,6 +8,7 @@ import '../styles/board.css';
 import '../styles/tickets.css';
 import '../styles/minis.css';
 import '../styles/poster.css';
+import '../styles/print.css';
 
 import { meta } from '../data/site';
 import { lines } from '../data/lines';
@@ -38,7 +39,9 @@ const tokens = `:root{${[
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#20262D" />
+    <meta name="theme-color" content="#E9ECEB" />
+    <!-- The page is designed in light colours only: keep browsers from force-darkening it. -->
+    <meta name="color-scheme" content="only light" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

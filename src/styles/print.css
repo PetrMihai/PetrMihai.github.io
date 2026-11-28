@@ -1,0 +1,78 @@
+/* ---------- Print: the CV as a plain document ----------
+   The board, the miniatures and the line map are made for the screen. On paper, or with
+   "Save as PDF", the page prints as a plain black-on-white CV in reading order: name, about,
+   experience, projects, skills, education and the rest. */
+
+@media print {
+  @page { size: A4; margin: 14mm 15mm 15mm; }
+
+  html, body { background: #fff !important; }
+  /* The page backgrounds are gone, so the small marks drawn with backgrounds (list dashes, timeline lines) can print. */
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { color: #000; font-size: 10.5pt; line-height: 1.42; }
+
+  /* Screen-only parts */
+  .skip, .intro, .board, .mini, .map, .p-note, .p-title,
+  .band .issued, .t-stub > .band, .stub-code, .stub-status, .stub-qr, .stub-note { display: none !important; }
+
+  /* One column in reading order (the projects sit between the experience and the skills), with
+     languages and contact side by side at the end. */
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24pt; max-width: none; margin: 0; padding: 0; }
+  .station, .poster-frame, .poster, .p-grid { display: contents; }
+  .p-head, .p-sec, .bay { grid-column: 1 / -1; }
+  .p-head { order: 1; }
+  .p-about { order: 2; }
+  .p-work { order: 3; }
+  .bay { order: 4; }
+  .p-lines { order: 5; }
+  .p-edu { order: 6; }
+  .p-early { order: 7; }
+  .p-awards { order: 8; }
+  .p-langs { order: 9; grid-column: 1; }
+  .p-contact { order: 10; grid-column: 2; }
+
+  /* Header: the name, the role and the site's address */
+  .p-head { display: block; padding: 0 0 6pt; border-bottom: 3pt solid #000; }
+  .p-head::after { content: attr(data-site); display: block; margin-top: 3pt; font: 400 10pt/1.3 var(--f-body); }
+  .p-who { display: block; text-align: left; padding: 0; font: 600 12pt/1.25 var(--f-head); }
+  .p-who > span { display: block; }
+  .p-who .p-who-n { font-size: 26pt; line-height: 1.05; }
+
+  /* Sections */
+  .p-sec, .bay { padding: 7pt 0 4pt; border-top: 1pt solid #000; }
+  .p-about { border-top: 0; }
+  .p-sec h3, .bay::before { margin: 0 0 4pt; font: 700 14pt/1.1 var(--f-head); break-after: avoid; }
+  .p-about p { max-width: none; font-size: 10.5pt; }
+  .tl > li, .awards li, .tools li, .langs div, .ct div { break-inside: avoid; }
+  .tl > li { padding-bottom: 5pt; }
+  .tl-when { font-size: 11pt; }
+  .tl-t { font-size: 11pt; }
+  .tl-o, .tl-d, .tl-l, .tl-h, .awards, .langs, .ct { font-size: 10pt; }
+  .langs dt, .ct dt { font-size: 11pt; }
+  .tl-h { margin-top: 4pt; gap: 2pt; }
+  .tl-l a { text-decoration: none; }
+  .tl-l a::after { content: ": " attr(href); font-weight: 400; }
+  .tools { columns: 4; column-gap: 14pt; margin: 2pt 0 0; font-size: 10pt; }
+  .tools li { padding: 1pt 0; }
+  .tools li::before { display: none; }
+  .ct a { text-decoration: none; }
+
+  /* Projects: each ticket's text, with its link written out */
+  .bay { margin: 0; min-height: 0 !important; }
+  .bay::before { content: "Projects"; display: block; }
+  .bay .ticket, .bay .ticket[hidden] { display: block !important; margin: 0 0 6pt; filter: none; break-inside: avoid; }
+  .t-main, .t-stub { -webkit-mask: none !important; mask: none !important; background: none; border: 0 !important; border-radius: 0; }
+  .t-main > .band { display: block; min-height: 0; padding: 0; background: none; color: #333; font: 600 9pt/1.3 var(--f-head); letter-spacing: 0; }
+  .t-body, .t-text { display: block; padding: 0; }
+  .t-title { margin: 1pt 0 2pt; font-size: 12.5pt; }
+  .t-gloss { margin: 0 0 2pt; font-size: 9.5pt; }
+  .t-desc { margin: 0 0 3pt; max-width: none; font-size: 10pt; }
+  .facts { gap: 1pt; margin: 0 0 3pt; font-size: 9.5pt; }
+  .built { padding: 0; border: 0; gap: 2pt 8pt; }
+  .built-k, .built-v { font-size: 9.5pt; }
+  .stub-in { display: block; padding: 2pt 0 0; }
+  .cta { display: inline; min-height: 0; padding: 0; background: none; color: #000; font: 600 9.5pt/1.4 var(--f-body); text-decoration: none; }
+  .cta svg { display: none; }
+  .cta::after { content: ": " attr(href); font-weight: 400; }
+  .stub-box { display: inline; margin: 0; padding: 0; border: 0; font: italic 9.5pt/1.4 var(--f-body); }
+}

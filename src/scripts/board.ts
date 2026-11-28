@@ -1,5 +1,5 @@
 /* The board: its load flip, the clock and role line, and the tickets it prints. */
-import { $, $$, announce, hhmm, pad2, sleep } from './util';
+import { $, $$, announce, hhmm, sleep } from './util';
 import { isReduced, onMotionChange } from './motion';
 import { Seg, sound } from './flap';
 
@@ -57,19 +57,14 @@ function refreshBrief() {
   if (!row) return;
   const latest = new Date(row.btn.dataset.latest ?? '');
   if (Number.isNaN(latest.getTime())) return;
-  const time = `${pad2(latest.getUTCHours())}:${pad2(latest.getUTCMinutes())}`;
   const today = sameDay(latest, new Date());
-  row.target.time = time;
   row.target.status = today ? 'ON TIME' : 'DAILY';
   const ticket = document.getElementById(`t-${row.id}`);
   if (!ticket) return;
-  $('[data-code]', ticket).textContent = time;
   $('[data-status]', ticket).textContent = today ? 'On time' : 'Daily';
   const note = ticket.querySelector('[data-note]');
-  if (note) {
-    const day = latest.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-    note.textContent = today ? `Today's edition went out at ${time} UTC.` : `Latest edition: ${day}, ${time} UTC.`;
-  }
+  const text = today ? row.btn.dataset.noteToday : row.btn.dataset.noteLater;
+  if (note && text) note.textContent = text;
 }
 
 /* ---------- The one orchestrated load moment ---------- */
@@ -266,6 +261,7 @@ export async function choose(id: string, { from = 'board', instant = false }: { 
     if (t !== ticket) t.hidden = true;
   });
   ticket.hidden = false;
+  bay.classList.add('has-ticket');
   $$('.issued', ticket).forEach((el) => {
     el.textContent = `Printed ${hhmm(new Date())}`;
   });

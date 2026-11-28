@@ -50,12 +50,20 @@ html:not(.js) .mini [data-act], html:not(.js) .cal-tip, html:not(.js) .pvw-hint 
 .cal-stack {
   position: relative; z-index: 1;
   display: grid;
-  touch-action: pan-x pan-down;
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
 }
 .cal-stack:active { cursor: grabbing; }
+/* On touch screens only the top of the page tears off (pull it down), so a swipe anywhere else scrolls the page as usual. */
+.cal-grip {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: relative; z-index: 10;
+  height: 38%;
+  touch-action: pan-x pan-down;
+}
+html:not(.js) .cal-grip { display: none; }
 .sheet {
   grid-area: 1 / 1;
   position: relative;
@@ -295,6 +303,9 @@ html:not(.js) .mini [data-act], html:not(.js) .cal-tip, html:not(.js) .pvw-hint 
 .pvw-zoom button:hover { background: #F1F4F7; }
 .pvw-zoom button[aria-pressed="true"] { border-color: #1B2430; background: #1B2430; color: #fff; }
 .pvw-hint { margin: 8px 0 0; color: #5A6571; font: 400 13.5px/1.4 'Inter', var(--f-body); }
+@media (pointer: coarse) {
+  .pvw-switch button, .pvw-zoom button { min-height: 44px; }
+}
 
 /* The phone version */
 .pvw-phone { display: none; flex-direction: column; align-items: center; gap: 10px; margin: 0; padding: 4px 0 2px; }

@@ -99,6 +99,9 @@
 .b-btn svg { width: 14px; height: 14px; flex: none; }
 .b-btn:hover { border-color: #56616D; color: #fff; }
 .b-btn[aria-pressed="true"] { border-color: var(--yellow); color: #fff; }
+@media (pointer: coarse) {
+  .b-btn { min-height: 44px; }
+}
 
 /* Without JavaScript the clock and the controls have nothing to do. */
 html:not(.js) .b-clock, html:not(.js) .b-ctrl { visibility: hidden; }

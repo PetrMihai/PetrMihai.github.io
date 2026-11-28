@@ -6,7 +6,7 @@
 import { links } from './site';
 
 export const about =
-  "I'm a software engineer at Microsoft, working in C# and .NET on Azure Storage buildout since January 2026. Before that I built high-throughput .NET services at Connatix (now JWX), where I joined as a junior developer and was promoted to mid-level engineer. Outside work I make small web apps, a newsletter that writes itself, and games in Godot.";
+  "I’m a software engineer at Microsoft, working in C# and .NET on Azure Storage buildout since January 2026. Before that I built high-throughput .NET services at Connatix (now JWX), where I joined as a junior developer and was promoted to mid-level engineer. Outside work I make small web apps, a newsletter that writes itself, and games in Godot.";
 
 export interface Stop {
   /** Matches a station on the line map, where there is one. */

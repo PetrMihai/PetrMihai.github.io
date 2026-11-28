@@ -9,6 +9,8 @@
 }
 /* With JavaScript, tickets stay hidden until one is printed. Without it, they are all laid out in a stack. */
 .js .bay:not(.is-ready) .ticket { display: none; }
+/* Until the first ticket prints, keep room for it, so the CV below doesn't jump when it does. */
+.js .bay:not(.has-ticket) { min-height: 100vh; min-height: 100svh; }
 html:not(.js) .ticket + .ticket { margin-top: 28px; }
 
 .ticket {

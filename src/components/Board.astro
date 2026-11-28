@@ -12,6 +12,8 @@ interface Row {
   lampColor: string;
   /** ISO date of the latest Daily Brain Brief edition, so the browser can tell whether it is "on time" today. */
   latest?: string;
+  /** The Daily Brain Brief stub's note, for when today's edition is out and for when it isn't yet. */
+  notes?: { today: string; later: string };
 }
 
 interface Props {
@@ -62,7 +64,7 @@ const roleLength = Math.max(...roles.map((r) => r.length));
       <ul class="deps" aria-label="Departures: choose one to print its ticket">
         {rows.map((row) => (
           <li>
-            <button type="button" class="dep" data-id={row.id} data-latest={row.latest} aria-controls="bay">
+            <button type="button" class="dep" data-id={row.id} data-latest={row.latest} data-note-today={row.notes?.today} data-note-later={row.notes?.later} aria-controls="bay">
               <span class="sr-only">
                 {row.lang ? <span lang={row.lang}>{row.name}</span> : row.name}{row.spoken.slice(row.name.length)}
               </span>

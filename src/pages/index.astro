@@ -9,23 +9,26 @@ import PortfolioHome from '../components/minis/PortfolioHome.astro';
 import Candles from '../components/minis/Candles.astro';
 import GameShots from '../components/minis/GameShots.astro';
 import { hero } from '../data/site';
-import { projects, STATUS_COLORS, BRIEF_ARCHIVE, type Project } from '../data/projects';
-import { getBrief, editionTime } from '../lib/brief';
+import { projects, STATUS_COLORS, BRIEF_ARCHIVE, BRIEF_SCHEDULE, type Project } from '../data/projects';
+import { getBrief } from '../lib/brief';
 
 const brief = await getBrief();
 const latest = brief.editions[0];
-const briefTime = editionTime(latest);
 // Recomputed in the visitor's browser; this is only the no-JavaScript fallback.
 const latestDate = new Date(latest.date);
 const now = new Date();
 const briefIsToday = latestDate.toDateString() === now.toDateString();
 const briefStatus = briefIsToday ? 'On time' : 'Daily';
-const briefNote = briefIsToday
-  ? `Today's edition went out at ${briefTime} UTC.`
-  : `Latest edition: ${latestDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}, ${briefTime} UTC.`;
+const latestDay = latestDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+// Both wordings go to the browser, which picks one by the visitor's date.
+const briefNotes = {
+  today: `Today’s edition is out. The next one goes out tomorrow at ${BRIEF_SCHEDULE}, Romanian time.`,
+  later: `Latest edition: ${latestDay}. New editions go out every day at ${BRIEF_SCHEDULE}, Romanian time.`,
+};
+const briefNote = briefIsToday ? briefNotes.today : briefNotes.later;
 
 const boardFor = (p: Project) =>
-  p.id === 'daily-brain-brief' ? { ...p.board, time: briefTime, status: briefStatus.toUpperCase() } : p.board;
+  p.id === 'daily-brain-brief' ? { ...p.board, status: briefStatus.toUpperCase() } : p.board;
 
 const rows = projects.map((p) => ({
   id: p.id,
@@ -35,6 +38,7 @@ const rows = projects.map((p) => ({
   board: boardFor(p),
   lampColor: STATUS_COLORS[p.board.lamp],
   latest: p.id === 'daily-brain-brief' ? latest.date : undefined,
+  notes: p.id === 'daily-brain-brief' ? briefNotes : undefined,
 }));
 ---
 
@@ -52,7 +56,7 @@ const rows = projects.map((p) => ({
 
       <div class="bay" id="bay">
         {projects.map((p) => (
-          <Ticket project={p} stub={p.id === 'daily-brain-brief' ? { code: briefTime, status: briefStatus, note: briefNote } : undefined}>
+          <Ticket project={p} stub={p.id === 'daily-brain-brief' ? { code: BRIEF_SCHEDULE, status: briefStatus, note: briefNote } : undefined}>
             {p.mini === 'brief' && <BriefCalendar editions={brief.editions} archive={BRIEF_ARCHIVE} />}
             {p.mini === 'home' && p.home && <PortfolioHome screens={p.home} />}
             {p.mini === 'candles' && <Candles />}

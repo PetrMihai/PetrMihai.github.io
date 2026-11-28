@@ -67,6 +67,8 @@ export interface Project {
 }
 
 export const BRIEF_SITE = 'https://zealous-pebble-011362003.5.azurestaticapps.net';
+/** When the daily automation publishes each edition: 07:00 Romanian time, every day. (The feed stamps a nominal 06:00 UTC.) */
+export const BRIEF_SCHEDULE = '07:00';
 const BRIEF_MONTHLY = '36 monthly briefs covering November 2023 to October 2026';
 /** The last sheet of the tear-off pad. */
 export const BRIEF_ARCHIVE = `${BRIEF_MONTHLY}, and a new daily edition every morning.`;
@@ -89,10 +91,10 @@ export const projects: Project[] = [
       { label: 'An AI writing automation' },
     ],
     // "On time" when today's edition is out (checked against the feed in the visitor's browser), otherwise "Daily".
-    // The time and code come from the latest edition in the feed.
-    board: { time: '06:00', dest: 'DAILY BRAIN BRIEF', via: 'ASTRO AZURE', status: 'ON TIME', lamp: 'ontime' },
-    stub: { code: '06:00', status: 'On time', lamp: 'ontime', note: 'A new edition every morning.' },
-    link: { href: BRIEF_SITE, label: "Read today's brief", qrLabel: 'QR code that opens the Daily Brain Brief site' },
+    // The time is the automation's schedule, in Romanian time like a station's own clock.
+    board: { time: BRIEF_SCHEDULE, dest: 'DAILY BRAIN BRIEF', via: 'ASTRO AZURE', status: 'ON TIME', lamp: 'ontime' },
+    stub: { code: BRIEF_SCHEDULE, status: 'On time', lamp: 'ontime', note: 'A new edition every morning.' },
+    link: { href: BRIEF_SITE, label: 'Read today’s brief', qrLabel: 'QR code that opens the Daily Brain Brief site' },
     mini: 'brief',
   },
   {

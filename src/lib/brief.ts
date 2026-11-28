@@ -36,11 +36,3 @@ async function load(): Promise<Brief> {
     return fallback(error instanceof Error ? error.message : String(error));
   }
 }
-
-const pad2 = (n: number) => String(n).padStart(2, '0');
-
-/** "06:00", the UTC time the edition went out. */
-export const editionTime = (e: Edition) => {
-  const d = new Date(e.date);
-  return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
-};
