@@ -57,7 +57,7 @@ Keep these rules when you edit:
 - `npm run snapshot:brief` refreshes the saved copy.
 - `BRIEF_OFFLINE=1 npm run build` builds from the saved copy without going online.
 
-Once the site is live, the workflow also rebuilds it every day at 06:30 UTC, after the morning edition (which goes out at 07:00 Romanian time), so the calendar shows today's page. The board and the ticket show that 07:00 schedule (`BRIEF_SCHEDULE` in `src/data/projects.ts`), not the feed's nominal 06:00 UTC timestamp.
+The workflow also rebuilds and redeploys the site every day at 06:30 UTC, after the morning edition (which goes out at 07:00 Romanian time), so the calendar shows today's page. The board and the ticket show that 07:00 schedule (`BRIEF_SCHEDULE` in `src/data/projects.ts`), not the feed's nominal 06:00 UTC timestamp.
 
 ## How it's built
 
@@ -67,14 +67,10 @@ Once the site is live, the workflow also rebuilds it every day at 06:30 UTC, aft
 - Fonts are self-hosted with Fontsource (`src/styles/fonts.css`). The game screenshots are served as AVIF and WebP by `astro:assets`.
 - `public/og.png` is the link preview. Regenerate it with `npm run capture -- --social`.
 
-## Going live on GitHub Pages
+## Publishing
 
-The repository is private for now. On the GitHub Free plan, Pages only publishes public repositories, so the workflow (`.github/workflows/pages.yml`) builds and tests every push but skips the deploy until you turn it on:
+The site is live at <https://petrmihai.github.io/>. The workflow (`.github/workflows/pages.yml`) builds and tests every push, and on `main` it also deploys, so a push to `main` updates the public site. Push to another branch to check a change first.
 
-1. Check the commit history first, because making the repository public publishes all of it. The prototype and review media are not committed.
-2. Make the repository public: **Settings > General > Danger Zone > Change visibility**. (GitHub Pro can publish Pages from a private repository instead.)
-3. Choose the deploy source: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
-4. Flip the switch: **Settings > Secrets and variables > Actions > Variables > New repository variable**, name `PAGES_ENABLED`, value `true`.
-5. Merge this work into `main`, or run **Actions > Build and deploy > Run workflow** on `main`. The site appears at <https://petrmihai.github.io/>.
-
-To stop publishing, set `PAGES_ENABLED` to `false`. That also stops the daily rebuild.
+- Pages deploys from GitHub Actions (**Settings > Pages > Build and deployment > Source: GitHub Actions**), and the deploy runs while the repository variable `PAGES_ENABLED` is `true`.
+- To redeploy without a change, run **Actions > Build and deploy > Run workflow** on `main`.
+- To pause publishing, set `PAGES_ENABLED` to `false` (**Settings > Secrets and variables > Actions > Variables**). That also stops the daily rebuild. Set it back to `true` to resume.

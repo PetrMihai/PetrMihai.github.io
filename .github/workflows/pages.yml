@@ -1,13 +1,14 @@
 name: Build and deploy
 
 # Builds and tests on every push. Deploys to GitHub Pages only from main, and only
-# once the repository variable PAGES_ENABLED is "true" (see "Going live" in the README).
+# while the repository variable PAGES_ENABLED is "true" (see "Publishing" in the README).
 on:
   push:
   workflow_dispatch:
   schedule:
-    # Daily rebuild after the 06:00 UTC Daily Brain Brief edition, so the tear-off
-    # calendar shows today's page. Skipped until the site is live.
+    # Daily rebuild at 06:30 UTC, after the Daily Brain Brief's morning edition (it goes
+    # out at 07:00 Romanian time), so the tear-off calendar shows today's page. Runs only
+    # while PAGES_ENABLED is "true".
     - cron: '30 6 * * *'
 
 permissions:
