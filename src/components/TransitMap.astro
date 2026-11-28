@@ -1,0 +1,55 @@
+---
+import { lines, stations, mapLayouts, stopsOn } from '../data/lines';
+
+const spokenStop = (name: string, id: string) => (id === 'thesis' ? 'the thesis' : name);
+const caption = lines
+  .map((line) => `${line.name}: ${stopsOn(line.id).map((s) => spokenStop(s.name, s.id)).join(', ')}.`)
+  .join(' ');
+const layouts = Object.entries(mapLayouts);
+---
+
+<figure class="map">
+  <div class="map-svg" data-map>
+    {layouts.map(([key, layout]) => (
+      <svg class="tmap" data-layout={key} viewBox={`0 0 ${layout.box[0]} ${layout.box[1]}`} role="group" aria-label="Line map: technologies and the jobs and projects that use them">
+        {lines.map((line) => {
+          const g = layout.lines[line.id];
+          const start = g.d.match(/^M([\d.]+) ([\d.]+)/);
+          const stops = stopsOn(line.id).map((s) => s.name).join(', ');
+          return (
+            <g class="ln" data-line={line.id} tabindex="0" role="button" aria-pressed="false" aria-label={`${line.name} line, stops: ${stops}`}>
+              <path class="hit" d={g.d}></path>
+              <path class="trk" d={g.d} stroke={line.color}></path>
+              <rect class="ring" rx="6"></rect>
+              <circle class="bul" cx={start?.[1]} cy={start?.[2]} r="7" fill={line.color}></circle>
+              <text class="lbl" x={g.label[0]} y={g.label[1] + 5.5} text-anchor="end">{line.name}</text>
+            </g>
+          );
+        })}
+        {stations.map((st) => {
+          const g = layout.stations[st.id];
+          const isProject = st.kind === 'project';
+          return (
+            <g
+              class:list={['st', `st-${st.kind}`, { 'st-static': !isProject }]}
+              data-st={st.id}
+              data-lines={st.lines.join(' ')}
+              tabindex={isProject ? '0' : undefined}
+              role={isProject ? 'button' : undefined}
+              aria-label={isProject ? `${st.name}: print its ticket` : undefined}
+            >
+              <rect class="ring" rx="6"></rect>
+              {g.cap ? (
+                <rect class="st-mark" x={g.cap[0]} y={g.cap[1]} width={g.cap[2]} height={g.cap[3]} rx="11"></rect>
+              ) : (
+                <circle class="st-mark" cx={g.dot?.[0]} cy={g.dot?.[1]} r="8.5"></circle>
+              )}
+              <text class="st-lbl" x={g.label[0]} y={g.label[1]} text-anchor={g.label[2]} lang={st.lang}>{st.name}</text>
+            </g>
+          );
+        })}
+      </svg>
+    ))}
+  </div>
+  <figcaption class="sr-only">{caption}</figcaption>
+</figure>

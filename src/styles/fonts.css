@@ -1,0 +1,21 @@
+/* Self-hosted fonts (Fontsource): only the weights and subsets the page uses.
+   Latin-ext covers Romanian diacritics in body and heading text. */
+@import '@fontsource/sofia-sans-extra-condensed/latin-800';
+@import '@fontsource/sofia-sans-condensed/latin-600';
+@import '@fontsource/sofia-sans-condensed/latin-700';
+@import '@fontsource/sofia-sans-condensed/latin-ext-700';
+@import '@fontsource/atkinson-hyperlegible-next/latin-400';
+@import '@fontsource/atkinson-hyperlegible-next/latin-ext-400';
+@import '@fontsource/atkinson-hyperlegible-next/latin-700';
+@import '@fontsource/atkinson-hyperlegible-next/latin-ext-700';
+/* The miniatures borrow each project's own type. */
+@import '@fontsource/big-shoulders-display/latin-700';
+@import '@fontsource/big-shoulders-display/latin-800';
+@import '@fontsource/newsreader/latin-400';
+@import '@fontsource/figtree/latin-400';
+@import '@fontsource/figtree/latin-600';
+@import '@fontsource/figtree/latin-800';
+@import '@fontsource/inter/latin-400';
+@import '@fontsource/inter/latin-600';
+@import '@fontsource/rajdhani/latin-600';
+@import '@fontsource/rajdhani/latin-700';

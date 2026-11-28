@@ -1,0 +1,41 @@
+{
+  "name": "petrmihai-cv",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mihai-Bogdan Petrutiu's CV website: a split-flap departures board with working miniatures of his projects.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "playwright test",
+    "capture": "node scripts/capture.mjs",
+    "snapshot:brief": "node scripts/snapshot-brief.ts",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible-next": "^5.3.0",
+    "@fontsource/big-shoulders-display": "^5.3.0",
+    "@fontsource/figtree": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/newsreader": "^5.3.0",
+    "@fontsource/rajdhani": "^5.3.0",
+    "@fontsource/sofia-sans-condensed": "^5.3.0",
+    "@fontsource/sofia-sans-extra-condensed": "^5.3.0",
+    "astro": "^7.4.13",
+    "fast-xml-parser": "^5.12.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "@types/qrcode": "^1.5.6",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  }
+}

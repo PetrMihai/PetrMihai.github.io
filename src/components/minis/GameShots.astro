@@ -1,0 +1,35 @@
+---
+import { Picture } from 'astro:assets';
+import type { Shot } from '../../data/projects';
+
+interface Props {
+  shots: Shot[];
+}
+
+const { shots } = Astro.props;
+const [first, second] = shots;
+---
+
+<div class="mini mini-shots" data-mini="shots">
+  <div class="gs">
+    <div class="gs-deck">
+      {shots.map((shot, i) => (
+        <figure class="gs-card" data-pos={String(Math.min(i, 1))} data-name={shot.name} data-caption={shot.caption} aria-hidden={i === 0 ? 'false' : 'true'}>
+          <Picture
+            src={shot.src}
+            alt={shot.alt}
+            widths={[480, 720, 960, 1280]}
+            sizes="(min-width: 900px) 540px, calc(100vw - 76px)"
+            formats={['avif', 'webp']}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+      ))}
+    </div>
+    <div class="gs-foot">
+      <p class="gs-cap" aria-live="polite"><b>{first.name}.</b> {first.caption}</p>
+      {second && <button type="button" class="gs-btn" data-act="flip">Show the {second.name.toLowerCase()}</button>}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,76 @@
+---
+import TransitMap from './TransitMap.astro';
+import Timeline from './Timeline.astro';
+import { person } from '../data/site';
+import { lines, moreSkills } from '../data/lines';
+import { about, experience, education, earlier, awards, spokenLanguages, contact } from '../data/cv';
+---
+
+<section class="poster-frame" id="cv" aria-labelledby="cv-title">
+  <div class="poster">
+    <header class="p-head">
+      <h2 class="p-title" id="cv-title">CV</h2>
+      <p class="p-who"><span class="p-who-n">{person.name}</span><span>{person.title}</span></p>
+    </header>
+
+    <div class="p-grid">
+      <section class="p-sec p-about" aria-labelledby="h-about">
+        <h3 id="h-about">About</h3>
+        <p>{about}</p>
+      </section>
+
+      <section class="p-sec p-work" aria-labelledby="h-work">
+        <h3 id="h-work">Experience</h3>
+        <Timeline stops={experience} />
+      </section>
+
+      <section class="p-sec p-lines" aria-labelledby="h-lines">
+        <h3 id="h-lines">Skills</h3>
+        <p class="p-note">Each technology is a line through the jobs (filled stops) and projects (open stops) that use it. Point at a line to follow it, or choose a project to print its ticket.</p>
+        <TransitMap />
+        <ul class="tools">
+          {lines.map((line) => <li style={`--c: var(--l-${line.id})`}>{line.skill}</li>)}
+          {moreSkills.map((skill) => <li>{skill}</li>)}
+        </ul>
+      </section>
+
+      <section class="p-sec p-edu" aria-labelledby="h-edu">
+        <h3 id="h-edu">Education</h3>
+        <Timeline stops={education} />
+      </section>
+
+      <section class="p-sec p-early" aria-labelledby="h-early">
+        <h3 id="h-early">Earlier</h3>
+        <Timeline stops={earlier} />
+      </section>
+
+      <section class="p-sec p-awards" aria-labelledby="h-awards">
+        <h3 id="h-awards">Awards</h3>
+        <ul class="awards">
+          {awards.map((award) => <li>{award}</li>)}
+        </ul>
+      </section>
+
+      <section class="p-sec p-langs" aria-labelledby="h-langs">
+        <h3 id="h-langs">Languages</h3>
+        <dl class="langs">
+          {spokenLanguages.map((l) => (
+            <div><dt>{l.name}</dt><dd>{l.level}</dd></div>
+          ))}
+        </dl>
+      </section>
+
+      <section class="p-sec p-contact" aria-labelledby="h-contact">
+        <h3 id="h-contact">Contact</h3>
+        <dl class="ct">
+          {contact.map((c) => (
+            <div>
+              <dt>{c.label}</dt>
+              <dd><a href={c.href} target="_blank" rel="noopener me">{c.text}<span class="sr-only"> (opens in a new tab)</span></a></dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </div>
+  </div>
+</section>

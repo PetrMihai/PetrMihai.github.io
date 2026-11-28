@@ -1,0 +1,55 @@
+---
+import type { Edition } from '../../lib/brief';
+
+interface Props {
+  editions: Edition[];
+  /** Text on the last sheet of the pad. */
+  archive: string;
+}
+
+const { editions, archive } = Astro.props;
+
+const utc = (d: Date, opts: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-GB', { timeZone: 'UTC', ...opts });
+const trim = (text: string, max: number) => {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:]$/, '')}…`;
+};
+
+const sheets = editions.map((e) => {
+  const d = new Date(e.date);
+  const weekday = utc(d, { weekday: 'long' });
+  const day = d.getUTCDate();
+  const monthYear = utc(d, { month: 'long', year: 'numeric' });
+  return { weekday, day, monthYear, summary: trim(e.summary, 150), label: `${weekday} ${day} ${monthYear}` };
+});
+const count = sheets.length + 1;
+---
+
+<div class="mini mini-brief" data-mini="brief">
+  <div class="desk">
+    <div class="cal">
+      <div class="cal-binding" aria-hidden="true"><i></i><i></i></div>
+      <div class="cal-stack">
+        {sheets.map((s, i) => (
+          <div class="sheet" style={`z-index: ${count - i}`} data-label={s.label} aria-hidden={i === 0 ? 'false' : 'true'}>
+            <p class="cal-wd">{s.weekday}</p>
+            <p class="cal-day">{s.day}</p>
+            <p class="cal-my">{s.monthYear}</p>
+            <p class="cal-sum">{s.summary}</p>
+            <p class="cal-foot">Four pages, about 30 minutes</p>
+          </div>
+        ))}
+        <div class="sheet sheet-end" style="z-index: 1" data-label="the end of this pad: the archive continues on the site" aria-hidden="true">
+          <p class="cal-end">The archive continues on the site</p>
+          <p class="cal-sum">{archive}</p>
+        </div>
+      </div>
+    </div>
+    <div class="cal-ctrl">
+      <button type="button" class="cal-btn" data-act="tear">Tear off a day</button>
+      <p class="cal-tip">Or drag the page down.</p>
+    </div>
+  </div>
+  <p class="sr-only" aria-live="polite" data-live></p>
+</div>

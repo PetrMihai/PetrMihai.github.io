@@ -1,0 +1,32 @@
+---
+import type { Stop } from '../data/cv';
+
+interface Props {
+  stops: Stop[];
+}
+
+const { stops } = Astro.props;
+---
+
+<ol class="tl">
+  {stops.map((s) => (
+    <li class:list={{ 'is-now': s.to === 'now' }} id={s.id ? `cv-${s.id}` : undefined}>
+      <p class="tl-when"><span>{s.from}</span>{s.to && <>{' '}<span>to {s.to}</span></>}</p>
+      <div class="tl-what">
+        <div class="tl-head">
+          <p class="tl-t">{s.title}</p>
+          {s.org && <p class="tl-o">{s.org}</p>}
+          {s.detail && <p class="tl-d">{s.detail}</p>}
+          {s.link && (
+            <p class="tl-l"><a href={s.link.href} target="_blank" rel="noopener">{s.link.label}<span class="sr-only"> (opens in a new tab)</span></a></p>
+          )}
+        </div>
+        {s.highlights && (
+          <ul class="tl-h">
+            {s.highlights.map((h) => <li>{h}</li>)}
+          </ul>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>

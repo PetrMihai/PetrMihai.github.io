@@ -1,0 +1,218 @@
+/* ---------- Tickets ---------- */
+
+.bay {
+  position: relative;
+  z-index: 3;
+  max-width: 1130px;
+  margin: -13px auto 0;
+  padding: 0 10px;
+}
+/* With JavaScript, tickets stay hidden until one is printed. Without it, they are all laid out in a stack. */
+.js .bay:not(.is-ready) .ticket { display: none; }
+html:not(.js) .ticket + .ticket { margin-top: 28px; }
+
+.ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  filter: drop-shadow(0 16px 18px rgba(22, 24, 26, 0.16)) drop-shadow(0 2px 2px rgba(22, 24, 26, 0.14));
+  --focus: var(--ink);
+  --notch: 11px;
+}
+.t-main, .t-stub {
+  position: relative;
+  min-width: 0;
+  background: var(--paper);
+}
+/* Notches where the stub tears off: each piece is cut at its shared corners. */
+.t-main {
+  border-radius: 6px 6px 0 0;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.t-stub {
+  border-radius: 0 0 6px 6px;
+  border-top: 2px dashed #C3C7C0;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+
+/* Security band: pale green guilloche, the printed kind of ticket and the time it was printed. */
+.band {
+  display: flex; justify-content: space-between; gap: 12px;
+  margin: 0;
+  min-height: 34px;
+  padding: 8px 18px 7px;
+  background-color: var(--band);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='34'%3E%3Cg fill='none' stroke='%23C2D9C5' stroke-width='1'%3E%3Cpath d='M0 17C12 6 36 6 48 17S84 28 96 17'/%3E%3Cpath d='M0 17C12 28 36 28 48 17S84 6 96 17'/%3E%3Cpath d='M0 9C12-2 36-2 48 9S84 20 96 9'/%3E%3Cpath d='M0 25C12 14 36 14 48 25S84 36 96 25'/%3E%3C/g%3E%3C/svg%3E");
+  color: #284531;
+  font: 600 14px/1.35 var(--f-head);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.t-body {
+  display: grid;
+  padding: 20px 18px 24px;
+}
+@media (max-width: 899px) {
+  .t-text { display: contents; }
+  .t-body > .mini { order: 1; margin: 2px 0 22px; }
+  .t-body .facts, .t-body .built { order: 2; }
+}
+.t-title {
+  margin: 0 0 10px;
+  font: 700 clamp(30px, 8vw, 42px)/1 var(--f-head);
+  letter-spacing: -0.008em;
+  text-wrap: balance;
+}
+.t-title:focus { outline: none; }
+.t-title:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.t-gloss { margin: -4px 0 10px; color: var(--ink-2); font-size: 15.5px; }
+.t-desc { margin: 0 0 16px; max-width: 54ch; }
+
+.facts {
+  display: grid; gap: 5px;
+  margin: 0 0 18px; padding: 0;
+  list-style: none;
+  font-size: 15.5px; line-height: 1.45;
+}
+.facts li { position: relative; padding-left: 20px; }
+.facts li::before {
+  content: "";
+  position: absolute; left: 0; top: 0.66em;
+  width: 10px; height: 2px;
+  background: var(--ink);
+}
+
+.built {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 4px 12px;
+  padding-top: 12px;
+  border-top: 1px solid #DEE0DA;
+}
+.built-k { margin: 0; font: 700 16px/1.4 var(--f-head); }
+.built-v {
+  display: flex; flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0; padding: 0;
+  list-style: none;
+  font-size: 15px; line-height: 1.45;
+}
+.built-v li { display: inline-flex; align-items: baseline; gap: 6px; }
+.built-v li::before {
+  content: "";
+  flex: none;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--c, transparent);
+  border: 2px solid var(--c, #8A9096);
+  transform: translateY(-1px);
+}
+
+.stub-in {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 16px 18px 20px;
+}
+.stub-code {
+  margin: 0;
+  font: 800 52px/0.85 var(--f-flap);
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.stub-status {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0;
+  font: 700 18px/1.2 var(--f-head);
+}
+.stub-status .lamp { --lamp: 10px; margin-right: 0; box-shadow: 0 0 0 2px rgba(22, 24, 26, 0.12); }
+.cta, .stub-box { grid-column: 1 / -1; }
+.cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 50px;
+  padding: 12px 16px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 19px/1.15 var(--f-head);
+  text-align: center;
+  text-decoration: none;
+}
+.cta svg { width: 16px; height: 16px; flex: none; }
+.cta:hover { background: #2B3036; }
+.stub-note { grid-column: 1 / -1; margin: -2px 0 0; color: #4B5258; font-size: 14.5px; }
+.stub-qr { display: none; margin: 0; }
+.stub-qr svg { display: block; width: 132px; height: 132px; fill: var(--ink); }
+.stub-qr figcaption { margin-top: 6px; color: #4B5258; font-size: 14px; line-height: 1.35; }
+.stub-box {
+  margin: 0;
+  padding: 11px 13px;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  font: 700 17px/1.3 var(--f-head);
+}
+
+@media (min-width: 900px) {
+  .bay { padding: 0 24px; }
+  .ticket { grid-template-columns: minmax(0, 1fr) 236px; --notch: 12px; }
+  .t-main {
+    border-radius: 6px 0 0 6px;
+    -webkit-mask:
+      radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+    mask:
+      radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  }
+  .t-stub {
+    display: flex; flex-direction: column;
+    border-radius: 0 6px 6px 0;
+    border-top: 0;
+    border-left: 2px dashed #C3C7C0;
+    -webkit-mask:
+      radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+    mask:
+      radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  }
+  .band { padding-left: 26px; padding-right: 26px; }
+  .t-body {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 30px;
+    padding: 24px 26px 28px;
+  }
+  .t-text { display: flex; flex-direction: column; }
+  .t-text .built { margin-top: auto; }
+  .t-text .facts { margin-bottom: 22px; }
+  .mini { align-self: start; }
+  .ticket[data-id="daily-brain-brief"] .t-body { grid-template-columns: minmax(0, 1fr) minmax(0, 0.84fr); }
+  .ticket[data-id="portfolio-viewer"] .t-body { grid-template-columns: minmax(0, 0.74fr) minmax(0, 1.26fr); }
+  .stub-in {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: stretch;
+    gap: 10px;
+    padding: 22px 22px 24px;
+  }
+  .stub-code { font-size: 64px; }
+  .stub-qr { display: block; margin-top: auto; padding-top: 8px; }
+  .stub-qr + .cta { margin-top: 6px; }
+  .cta, .stub-box { margin-top: auto; }
+
+  /* The game gets a smaller ticket: narrower, with a slimmer stub. */
+  .ticket.is-compact { max-width: 980px; margin-inline: auto; grid-template-columns: minmax(0, 1fr) 208px; }
+  .ticket.is-compact .t-body { grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); }
+  .ticket.is-compact .stub-code { font-size: 56px; }
+  .ticket.is-compact .cta { font-size: 18px; }
+}

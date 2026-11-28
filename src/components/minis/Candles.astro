@@ -1,0 +1,54 @@
+---
+import { birthdayLine } from '../../lib/birthday';
+---
+
+<div class="mini mini-candles" data-mini="candles">
+  <div class="cd">
+    <p class="cd-tag">Made-up friends</p>
+    <div class="cd-stage">
+      <svg class="cd-svg" viewBox="0 0 320 250" role="img" aria-label="Two striped number candles, a 3 and a 0">
+        <defs>
+          <pattern id="cd-stripes" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)">
+            <rect width="22" height="22" fill="#FFF4D8"></rect>
+            <rect width="11" height="22" fill="#EDBE58"></rect>
+          </pattern>
+          <radialGradient id="cd-flame" cx="50%" cy="72%" r="62%">
+            <stop offset="0" stop-color="#FFFDF0"></stop>
+            <stop offset=".3" stop-color="#FFE493"></stop>
+            <stop offset=".72" stop-color="#FFA63B"></stop>
+            <stop offset="1" stop-color="#FF7A1A" stop-opacity=".15"></stop>
+          </radialGradient>
+          <radialGradient id="cd-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#FFB547" stop-opacity=".5"></stop>
+            <stop offset="1" stop-color="#FFB547" stop-opacity="0"></stop>
+          </radialGradient>
+        </defs>
+        <circle class="cd-glow" cx="102" cy="32" r="56" fill="url(#cd-glow)"></circle>
+        <circle class="cd-glow" cx="224" cy="32" r="56" fill="url(#cd-glow)"></circle>
+        <ellipse class="cd-base" cx="100" cy="241" rx="58" ry="6"></ellipse>
+        <ellipse class="cd-base" cx="224" cy="241" rx="58" ry="6"></ellipse>
+        <path class="cd-num-shadow" d="M62 112C66 90 84 80 102 80C122 80 136 92 136 110C136 128 120 140 98 140C124 140 142 156 142 180C142 206 122 220 100 220C80 220 62 210 56 192"></path>
+        <path class="cd-num" d="M62 112C66 90 84 80 102 80C122 80 136 92 136 110C136 128 120 140 98 140C124 140 142 156 142 180C142 206 122 220 100 220C80 220 62 210 56 192"></path>
+        <rect class="cd-num-shadow" x="186" y="80" width="76" height="140" rx="38"></rect>
+        <rect class="cd-num" x="186" y="80" width="76" height="140" rx="38"></rect>
+        <path class="cd-wick" d="M102 64V48M224 64V48"></path>
+        <g class="cd-flame-g"><path class="cd-flame" d="M102 49c-7-5-9-13-6-21 2-6 6-10 6-17 4 6 9 11 9 20 0 9-3 14-9 18Z"></path></g>
+        <g class="cd-flame-g"><path class="cd-flame" d="M224 49c-7-5-9-13-6-21 2-6 6-10 6-17 4 6 9 11 9 20 0 9-3 14-9 18Z"></path></g>
+        <g class="cd-smoke">
+          <path d="M102 46c-6-10 6-16 0-26s6-16 0-26"></path>
+          <path d="M224 46c-6-10 6-16 0-26s6-16 0-26"></path>
+        </g>
+      </svg>
+    </div>
+    <div class="cd-cards" aria-live="polite">
+      <div class="cd-card cd-card-a">
+        <p class="cd-big" data-count>{birthdayLine()}</p>
+      </div>
+      <div class="cd-card cd-card-b" hidden>
+        <p class="cd-big">Ioana organises the gift, because she celebrated last</p>
+        <p class="cd-small">On Andrei's wishlist: a film camera</p>
+      </div>
+    </div>
+    <button type="button" class="cd-btn" data-act="blow">Blow out the candles</button>
+  </div>
+</div>

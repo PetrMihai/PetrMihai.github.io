@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found, Mihai-Bogdan Petrutiu" description="This page does not exist." noindex>
+  <main class="lost">
+    <p class="lost-code" aria-hidden="true">404</p>
+    <h1 class="lost-title">This platform doesn't exist.</h1>
+    <p class="lost-text">The page you asked for isn't on the board.</p>
+    <a class="cta lost-cta" href="/">Back to the departures board</a>
+  </main>
+</Base>
+
+<style>
+  .lost {
+    max-width: 640px;
+    padding: 18vh 22px 80px;
+  }
+  .lost-code {
+    margin: 0;
+    font: 800 120px/0.8 var(--f-flap);
+    color: var(--ink);
+  }
+  .lost-title {
+    margin: 18px 0 8px;
+    font: 700 clamp(32px, 7vw, 44px)/1.05 var(--f-head);
+  }
+  .lost-text {
+    margin: 0 0 24px;
+    color: var(--ink-2);
+  }
+  .lost-cta {
+    display: inline-flex;
+  }
+</style>

@@ -1,0 +1,284 @@
+/* ---------- The departures board ---------- */
+
+.station { position: relative; }
+
+.board {
+  position: relative;
+  z-index: 2;
+  padding: 5px;
+  background: linear-gradient(180deg, #2A3038, var(--frame) 60%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 30px 50px -28px rgba(15, 18, 22, 0.65),
+    0 6px 14px -6px rgba(15, 18, 22, 0.35);
+  --focus: var(--yellow);
+}
+@media (min-width: 720px) {
+  .station { padding: 0 24px; }
+  .board { border-radius: 14px; padding: 7px; }
+}
+
+.board-face {
+  background: var(--board);
+  padding: 14px 10px 12px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), inset 0 18px 30px -24px rgba(0, 0, 0, 0.7);
+}
+@media (min-width: 720px) {
+  .board-face { border-radius: 9px; padding: 24px 22px 16px; }
+}
+
+/* Header: name, role, clock, controls */
+
+.board-head {
+  container: head / inline-size;
+}
+.head-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "clock ctrl"
+    "name name"
+    "role role";
+  align-items: center;
+  gap: 10px 12px;
+  padding: 0 2px 14px;
+}
+.b-name, .b-role { margin: 0; line-height: 0; }
+.b-name { grid-area: name; container: name / inline-size; }
+.b-role { grid-area: role; }
+.b-clock { grid-area: clock; line-height: 0; }
+.b-ctrl { grid-area: ctrl; display: flex; gap: 6px; justify-content: flex-end; }
+
+/* The name: two segments, stacked on narrow boards and side by side (with a blank flap between) on wide ones. */
+.name-flaps {
+  --g: 3px;
+  --cw: clamp(12px, calc((100cqi - 11 * var(--g)) / 12), 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  row-gap: 6px;
+}
+.name-flaps .seg-gap { display: none; }
+@container name (min-width: 640px) {
+  .name-flaps {
+    --cw: min(40px, calc((100cqi - 20 * var(--g)) / 21));
+    flex-direction: row;
+    column-gap: var(--g);
+  }
+  .name-flaps .seg-gap { display: inline-flex; }
+  /* On one line the surname needs no trailing blanks. */
+  .name-flaps .seg-last > .cell[data-pad] { display: none; }
+}
+
+.seg-role { --cw: clamp(9px, calc((100cqi - 23 * var(--g)) / 24), 21px); --g: 2px; }
+.seg-clock { --cw: 15px; --g: 2px; }
+
+@container head (min-width: 760px) {
+  .head-in {
+    grid-template-areas:
+      "name clock"
+      "role ctrl";
+    gap: 12px 24px;
+    padding-bottom: 20px;
+  }
+  .seg-role { --cw: 21px; }
+  .seg-clock { --cw: 26px; --g: 3px; }
+  .b-clock { justify-self: end; }
+}
+
+.b-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 36px; padding: 6px 11px;
+  border: 1px solid #3A434D; border-radius: 7px;
+  background: linear-gradient(#2C333B, #252B32);
+  color: #D9DFE4;
+  font: 600 15px/1 var(--f-head);
+  cursor: pointer;
+}
+.b-btn svg { width: 14px; height: 14px; flex: none; }
+.b-btn:hover { border-color: #56616D; color: #fff; }
+.b-btn[aria-pressed="true"] { border-color: var(--yellow); color: #fff; }
+
+/* Without JavaScript the clock and the controls have nothing to do. */
+html:not(.js) .b-clock, html:not(.js) .b-ctrl { visibility: hidden; }
+
+/* Painted column labels and the departures table */
+
+.b-table {
+  container: tbl / inline-size;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  padding-top: 10px;
+}
+.deps, .b-cols {
+  --g: 2px;
+  --colgap: 9px;
+  --lamp: 8px;
+  --lampgap: 6px;
+  --pl: 12px;
+  --pr: 6px;
+  --wr: calc(100cqi - var(--pl) - var(--pr));
+  --cw1: clamp(9px, calc((var(--wr) - 21 * var(--g) - var(--colgap)) / 23), 20px);
+  --cw2: clamp(8px, calc((var(--wr) - 23 * var(--g) - var(--colgap) - var(--lamp) - var(--lampgap)) / 25), 16px);
+}
+.b-cols {
+  display: flex; flex-wrap: wrap;
+  column-gap: var(--colgap); row-gap: 0;
+  padding: 0 var(--pr) 6px var(--pl);
+  color: var(--paint);
+  font: 600 13px/1.25 var(--f-head);
+  letter-spacing: 0.02em;
+}
+.b-cols > span { flex: none; }
+.b-cols > .c-br, .dep > .br { flex: 0 0 100%; height: 0; }
+.c-time, .seg-time { --n: 5; --cw: var(--cw1); }
+.c-dest, .seg-dest { --n: 18; --cw: var(--cw1); }
+.c-via, .seg-via { --n: 13; --cw: var(--cw2); }
+.c-status, .seg-status { --n: 12; --cw: var(--cw2); }
+.c-time, .c-dest, .c-via { width: calc(var(--n) * var(--cw) + (var(--n) - 1) * var(--g)); }
+.c-status { width: calc(var(--n) * var(--cw) + (var(--n) - 1) * var(--g) + var(--lamp) + var(--lampgap)); }
+
+.deps { list-style: none; margin: 0; padding: 0; }
+.deps > li + li { border-top: 1px solid rgba(255, 255, 255, 0.045); }
+
+.dep {
+  position: relative;
+  display: flex; flex-wrap: wrap; align-items: center;
+  column-gap: var(--colgap); row-gap: 2px;
+  width: 100%;
+  margin: 0;
+  padding: 7px var(--pr) 7px var(--pl);
+  border: 0; border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dep:hover { background: rgba(255, 255, 255, 0.035); }
+.dep[aria-current="true"] { background: rgba(246, 215, 74, 0.075); }
+.dep[aria-current="true"]::before {
+  content: "";
+  position: absolute; left: 3px; top: 50%;
+  width: 6px; height: 10px;
+  background: var(--yellow);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: translateY(-50%);
+}
+.dep:focus-visible { outline-offset: 1px; }
+.dep .seg-status { align-items: center; }
+
+@container tbl (min-width: 880px) {
+  .deps, .b-cols {
+    --g: 3px;
+    --colgap: 22px;
+    --lamp: 9px;
+    --lampgap: 8px;
+    --pl: 18px;
+    --pr: 10px;
+    --cw1: clamp(10px, calc((var(--wr) - 44 * var(--g) - 3 * var(--colgap) - var(--lamp) - var(--lampgap)) / 48), 21px);
+    --cw2: var(--cw1);
+  }
+  .b-cols > .c-br, .dep > .br { display: none; }
+  .b-cols { font-size: 14px; padding-bottom: 8px; }
+}
+
+/* ---------- Split-flap cells ---------- */
+
+.seg { display: inline-flex; gap: var(--g); vertical-align: top; }
+
+.cell {
+  --ch: calc(var(--cw) * 1.5);
+  position: relative;
+  flex: none;
+  width: var(--cw);
+  height: var(--ch);
+  border-radius: max(2px, calc(var(--cw) * 0.1));
+  background: var(--flap-split);
+  perspective: calc(var(--ch) * 3.6);
+  font: 800 calc(var(--cw) * 1.4)/1 var(--f-flap);
+  color: var(--flap-ink);
+  text-align: center;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+.cell > i {
+  position: absolute; left: 0; right: 0;
+  display: block;
+  height: calc(50% - 0.5px);
+  overflow: hidden;
+  font-style: normal;
+  border-radius: inherit;
+}
+.cell > .t, .cell > .f {
+  top: 0;
+  border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+  background: linear-gradient(180deg, #313840, var(--flap-top) 70%);
+  transform-origin: 50% 100%;
+}
+.cell > .b, .cell > .r {
+  bottom: 0;
+  border-top-left-radius: 0; border-top-right-radius: 0;
+  background: linear-gradient(180deg, var(--flap-bot), #22282E);
+  transform-origin: 50% 0;
+}
+.cell > .b { box-shadow: inset 0 2px 2px -1px rgba(0, 0, 0, 0.45); }
+.cell b {
+  position: absolute; left: 0; right: 0;
+  height: var(--ch);
+  line-height: var(--ch);
+  padding-top: calc(var(--ch) * 0.045);
+  font-weight: inherit;
+}
+.cell > .t b, .cell > .f b { top: 0; }
+.cell > .b b, .cell > .r b { bottom: 0; }
+/* Hinge pins at the split. */
+.cell::before, .cell::after {
+  content: "";
+  position: absolute; z-index: 3;
+  top: calc(50% - 1.5px);
+  width: max(1.5px, calc(var(--cw) * 0.08)); height: 3px;
+  background: #0A0C0E;
+}
+.cell::before { left: 0; }
+.cell::after { right: 0; }
+.cell:not(.fl) > .f, .cell:not(.fl) > .r { display: none; }
+.cell.fl > .f, .cell.fl > .r { z-index: 2; will-change: transform; backface-visibility: hidden; }
+
+/* Until the load flip starts, the flaps show blank (set by an inline script, so never without JavaScript). */
+.flip-pending .board .cell b { visibility: hidden; }
+
+.lamp {
+  display: inline-block; flex: none;
+  width: var(--lamp, 9px); height: var(--lamp, 9px);
+  margin-right: calc(var(--lampgap, 6px) - var(--g, 0px));
+  border-radius: 50%;
+  background: var(--lamp-c, var(--s-private));
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35), 0 0 8px 1px color-mix(in srgb, var(--lamp-c, #9AA3AB) 65%, transparent);
+}
+.lamp.blink { animation: lamp-blink 0.5s steps(2, jump-none) 4; }
+@keyframes lamp-blink { 50% { opacity: 0.25; } }
+
+/* Board lip with the ticket printer slot */
+
+.board-lip {
+  position: relative;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px 26px;
+}
+.lip-hint {
+  margin: 0;
+  color: var(--paint);
+  font: 600 14px/1.3 var(--f-head);
+  letter-spacing: 0.02em;
+}
+.slot {
+  position: absolute; left: 50%; bottom: 9px;
+  width: calc(100% - 26px); max-width: 1090px; height: 7px;
+  transform: translateX(-50%);
+  border-radius: 4px;
+  background: #050607;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+@media (min-width: 720px) {
+  .board-lip { padding: 12px 24px 28px; }
+  .lip-hint { font-size: 15px; }
+}

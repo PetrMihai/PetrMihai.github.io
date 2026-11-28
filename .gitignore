@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+.astro/
+
+# test artifacts
+test-results/
+playwright-report/
+blob-report/
+review-media/
+
+# local prototype copy (reference only, never published)
+_prototype/
+
+# environment
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json
+
+# local design-review hook cache
+.impeccable/hook.cache.json

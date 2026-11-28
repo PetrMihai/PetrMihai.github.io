@@ -1,0 +1,26 @@
+---
+/**
+ * A run of split-flap cells, rendered with its text already on it so the board
+ * has its final size (and content) before any script runs. The browser script
+ * hydrates each cell and flips it.
+ */
+interface Props {
+  length: number;
+  text?: string;
+  class?: string;
+  /** Ink colour for the characters (status words use their lamp colour). */
+  color?: string;
+  /** Name the script uses to find this segment. */
+  seg?: string;
+}
+
+const { length, text = '', class: cls, color, seg } = Astro.props;
+const upper = text.toUpperCase();
+const chars = upper.padEnd(length, ' ').slice(0, length).split('');
+const ink = color ? `color: ${color}` : undefined;
+---
+
+<span class:list={['seg', cls]} data-seg={seg} data-text={upper} data-color={color} aria-hidden="true"><slot />{chars.map((ch, i) => {
+  const glyph = ch === ' ' ? '' : ch;
+  return <span class="cell" data-pad={i >= upper.length ? '' : undefined}><i class="t"><b style={ink}>{glyph}</b></i><i class="b"><b style={ink}>{glyph}</b></i><i class="f"><b></b></i><i class="r"><b></b></i></span>;
+})}</span>

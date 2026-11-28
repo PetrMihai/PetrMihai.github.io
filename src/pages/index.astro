@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Icons from '../components/Icons.astro';
+import Board from '../components/Board.astro';
+import Ticket from '../components/Ticket.astro';
+import Poster from '../components/Poster.astro';
+import BriefCalendar from '../components/minis/BriefCalendar.astro';
+import PortfolioChart from '../components/minis/PortfolioChart.astro';
+import Candles from '../components/minis/Candles.astro';
+import GameShots from '../components/minis/GameShots.astro';
+import { hero } from '../data/site';
+import { projects, STATUS_COLORS, BRIEF_ARCHIVE, type Project } from '../data/projects';
+import { getBrief, editionTime } from '../lib/brief';
+
+const brief = await getBrief();
+const latest = brief.editions[0];
+const briefTime = editionTime(latest);
+// Recomputed in the visitor's browser; this is only the no-JavaScript fallback.
+const latestDate = new Date(latest.date);
+const now = new Date();
+const briefIsToday = latestDate.toDateString() === now.toDateString();
+const briefStatus = briefIsToday ? 'On time' : 'Daily';
+const briefNote = briefIsToday
+  ? `Today's edition went out at ${briefTime} UTC.`
+  : `Latest edition: ${latestDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}, ${briefTime} UTC.`;
+
+const boardFor = (p: Project) =>
+  p.id === 'daily-brain-brief' ? { ...p.board, time: briefTime, status: briefStatus.toUpperCase() } : p.board;
+
+const rows = projects.map((p) => ({
+  id: p.id,
+  name: p.name,
+  lang: p.lang,
+  spoken: p.spoken,
+  board: boardFor(p),
+  lampColor: STATUS_COLORS[p.board.lamp],
+  latest: p.id === 'daily-brain-brief' ? latest.date : undefined,
+}));
+---
+
+<Base>
+  <a class="skip" href="#cv">Skip to the CV</a>
+  <Icons />
+  <main>
+    <header class="intro">
+      <p class="lede">{hero.lede}</p>
+      <p class="support">{hero.support}</p>
+    </header>
+
+    <section class="station" aria-labelledby="board-name">
+      <Board rows={rows} />
+
+      <div class="bay" id="bay">
+        {projects.map((p) => (
+          <Ticket project={p} stub={p.id === 'daily-brain-brief' ? { code: briefTime, status: briefStatus, note: briefNote } : undefined}>
+            {p.mini === 'brief' && <BriefCalendar editions={brief.editions} archive={BRIEF_ARCHIVE} />}
+            {p.mini === 'chart' && <PortfolioChart />}
+            {p.mini === 'candles' && <Candles />}
+            {p.mini === 'shots' && p.shots && <GameShots shots={p.shots} />}
+          </Ticket>
+        ))}
+      </div>
+    </section>
+
+    <Poster />
+  </main>
+
+  <p class="sr-only" aria-live="polite" id="announce"></p>
+</Base>
+
+<script>
+  import '../scripts/main';
+</script>

@@ -1,0 +1,105 @@
+/* Departures: Mihai-Bogdan Petrutiu's CV as a railway station.
+   The board is the one bold object; everything else is printed paper.
+   Line and status colours come from src/data (injected in the layout). */
+
+:root {
+  --wall: #E9ECEB;
+  --board: #20262D;
+  --frame: #161A1F;
+  --flap-top: #2B323A;
+  --flap-bot: #262C33;
+  --flap-split: #14181C;
+  --flap-ink: #F4EFE3;
+  --paint: #B7C0C8;
+  --yellow: #F6D74A;
+  --ink: #16181A;
+  --ink-2: #3A4148;
+  --paper: #F7F7F4;
+  --band: #DCEBDD;
+  --f-flap: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  --f-head: 'Sofia Sans Condensed', 'Arial Narrow', sans-serif;
+  --f-body: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --focus: var(--ink);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background-color: var(--wall);
+  /* Station wall: large tiles laid in a running bond, barely there. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='96'%3E%3Cpath d='M0 .5h192M0 48.5h192M.5 0v48M96.5 48v48' fill='none' stroke='%23DEE2E1' stroke-width='1'/%3E%3C/svg%3E");
+  font: 400 17px/1.55 var(--f-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; }
+button { font: inherit; color: inherit; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.skip {
+  position: absolute; left: 12px; top: -80px; z-index: 20;
+  padding: 10px 14px; border-radius: 6px;
+  background: var(--ink); color: #fff;
+  font: 700 16px/1.2 var(--f-head); text-decoration: none;
+}
+.skip:focus { top: 12px; }
+
+main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 0 80px;
+}
+
+/* ---------- Intro (lettering on the wall) ---------- */
+
+.intro {
+  display: grid;
+  gap: 10px 48px;
+  padding: 26px 18px 22px;
+}
+.lede {
+  margin: 0;
+  max-width: 14.5em;
+  font: 700 clamp(29px, 7.4vw, 46px)/1.03 var(--f-head);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.support {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.5;
+}
+@media (min-width: 900px) {
+  .intro { gap: 14px; padding: 46px 26px 32px; }
+  .support { max-width: 62ch; font-size: 17px; line-height: 1.55; }
+}
+
+/* ---------- Reduced motion: end states, no travel ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

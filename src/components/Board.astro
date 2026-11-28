@@ -1,0 +1,86 @@
+---
+import FlapSeg from './FlapSeg.astro';
+import { person, roles, rolesSpoken } from '../data/site';
+import type { BoardRow } from '../data/projects';
+
+interface Row {
+  id: string;
+  name: string;
+  lang?: string;
+  spoken: string;
+  board: BoardRow;
+  lampColor: string;
+  /** ISO date of the latest Daily Brain Brief edition, so the browser can tell whether it is "on time" today. */
+  latest?: string;
+}
+
+interface Props {
+  rows: Row[];
+}
+
+const { rows } = Astro.props;
+const [firstName, lastName] = person.boardName;
+// Both name rows get the same number of flaps, like fixed-width fields on a real board.
+const nameLength = Math.max(firstName.length, lastName.length);
+const roleLength = Math.max(...roles.map((r) => r.length));
+---
+
+<div class="board" id="board">
+  <div class="board-face">
+    <div class="board-head">
+      <div class="head-in">
+        <h1 class="b-name" id="board-name">
+          <span class="sr-only">{person.name}</span>
+          <span class="name-flaps" aria-hidden="true">
+            <FlapSeg seg="name-1" class="seg-name" length={nameLength} text={firstName} />
+            <FlapSeg seg="name-gap" class="seg-name seg-gap" length={1} />
+            <FlapSeg seg="name-2" class="seg-name seg-last" length={nameLength} text={lastName} />
+          </span>
+        </h1>
+        <p class="b-role" data-roles={JSON.stringify(roles)}>
+          <span class="sr-only">{rolesSpoken}</span>
+          <FlapSeg seg="role" class="seg-role" length={roleLength} text={roles[0]} />
+        </p>
+        <div class="b-clock" aria-hidden="true">
+          <FlapSeg seg="clock" class="seg-clock" length={5} />
+        </div>
+        <div class="b-ctrl">
+          <button type="button" class="b-btn" id="pause-board">
+            <svg aria-hidden="true"><use href="#i-pause"></use></svg><span>Pause board</span>
+          </button>
+          <button type="button" class="b-btn" id="flap-sound" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#i-sound-off"></use></svg><span>Sound</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="b-table">
+      <div class="b-cols" aria-hidden="true">
+        <span class="c-time">Time</span><span class="c-dest">Destination</span><span class="c-br"></span><span class="c-via">Via</span><span class="c-status">Status</span>
+      </div>
+      <ul class="deps" aria-label="Departures: choose one to print its ticket">
+        {rows.map((row) => (
+          <li>
+            <button type="button" class="dep" data-id={row.id} data-latest={row.latest} aria-controls="bay">
+              <span class="sr-only">
+                {row.lang ? <span lang={row.lang}>{row.name}</span> : row.name}{row.spoken.slice(row.name.length)}
+              </span>
+              <FlapSeg seg="time" class="seg-time" length={5} text={row.board.time} />
+              <FlapSeg seg="dest" class="seg-dest" length={18} text={row.board.dest} />
+              <span class="br" aria-hidden="true"></span>
+              <FlapSeg seg="via" class="seg-via" length={13} text={row.board.via} />
+              <FlapSeg seg="status" class="seg-status" length={12} text={row.board.status} color={row.lampColor}>
+                <i class="lamp" style={`--lamp-c: ${row.lampColor}`}></i>
+              </FlapSeg>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <div class="board-lip">
+    <p class="lip-hint">Choose a departure to print its ticket.</p>
+    <span class="slot" aria-hidden="true"></span>
+  </div>
+</div>

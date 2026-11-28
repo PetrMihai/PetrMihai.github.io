@@ -1,0 +1,103 @@
+import { test, expect, type Page } from '@playwright/test';
+
+const TICKETS = ['daily-brain-brief', 'portfolio-viewer', 'zilele-prietenilor', 'own-the-house'];
+
+/** The board finishes its load flip and prints the first ticket. */
+const ready = async (page: Page, path = '/') => {
+  await page.goto(path);
+  await page.waitForSelector('html[data-board="ready"]');
+};
+
+const overflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+test('loads and runs every miniature without console errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  await ready(page);
+  await expect(page.locator('#t-daily-brain-brief')).toBeVisible();
+  for (const id of TICKETS) {
+    await page.locator(`.dep[data-id="${id}"]`).click();
+    await expect(page.locator(`#t-${id}`)).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
+test('has no horizontal overflow, with any ticket printed', async ({ page }, testInfo) => {
+  const height = page.viewportSize()?.height ?? 844;
+  const widths = testInfo.project.name === 'phone' ? [390, 360] : [1440];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height });
+    await ready(page);
+    expect(await overflow(page), `at ${width}px`).toBeLessThanOrEqual(0);
+    for (const id of TICKETS) {
+      await page.locator(`.dep[data-id="${id}"]`).click();
+      await expect(page.locator(`#t-${id}`)).toBeVisible();
+      expect(await overflow(page), `at ${width}px with ${id}`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test('departure rows print their tickets from the keyboard', async ({ page }) => {
+  await ready(page);
+  const rows = page.locator('.dep');
+  await expect(rows).toHaveCount(TICKETS.length);
+  await page.locator('#flap-sound').focus();
+  for (const [i, id] of TICKETS.entries()) {
+    await page.keyboard.press('Tab');
+    await expect(rows.nth(i)).toBeFocused();
+    await page.keyboard.press(i % 2 ? 'Space' : 'Enter');
+    await expect(page.locator(`#t-${id}`)).toBeVisible();
+    await expect(rows.nth(i)).toHaveAttribute('aria-current', 'true');
+    for (const other of TICKETS.filter((t) => t !== id)) await expect(page.locator(`#t-${other}`)).toBeHidden();
+  }
+});
+
+test('a deep link prints its ticket', async ({ page }) => {
+  await ready(page, '/#own-the-house');
+  await expect(page.locator('#t-own-the-house')).toBeVisible();
+  await expect(page.locator('#t-daily-brain-brief')).toBeHidden();
+});
+
+test('a project stop on the line map prints its ticket', async ({ page }) => {
+  await ready(page);
+  await page.locator('.tmap:visible .st[data-st="portfolio-viewer"] .st-mark').click();
+  await expect(page.locator('#t-portfolio-viewer')).toBeVisible();
+  await expect(page.locator('#tt-portfolio-viewer')).toBeFocused();
+});
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('shows the finished board and the first ticket straight away', async ({ page }) => {
+    await ready(page);
+    await expect(page.locator('html')).not.toHaveClass(/flip-pending/);
+    await expect(page.locator('[data-seg="name-1"] .cell .t b').first()).toHaveText('M');
+    await expect(page.locator('#t-daily-brain-brief')).toBeVisible();
+  });
+});
+
+test('keeps private details off the page, and the game copy low-key', async ({ page }) => {
+  await ready(page);
+  // Everything a visitor or a screen reader gets, except the Daily Brain Brief sheets (they quote live news)
+  // and the board's flap cells (their hidden leaves keep random glyphs; the rows' screen-reader text covers them).
+  const { text, links } = await page.evaluate(() => {
+    const clone = document.body.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('.cal-stack, .seg, script, style').forEach((el) => el.remove());
+    const attrs = Array.from(clone.querySelectorAll('[alt], [aria-label], [title]')).map((el) =>
+      ['alt', 'aria-label', 'title'].map((a) => el.getAttribute(a) ?? '').join(' '),
+    );
+    const hrefs = Array.from(clone.querySelectorAll('[href]')).map((el) => el.getAttribute('href') ?? '');
+    return { text: `${clone.textContent ?? ''} ${attrs.join(' ')}`, links: hrefs.join(' ') };
+  });
+  expect(`${text} ${links}`).not.toMatch(/mailto:|tel:/i);
+  expect(`${text} ${links}`).not.toMatch(/[\w.+-]+@[\w-]+\.[a-z]{2,}/i);
+  // Link targets are left out here: the Daily Brain Brief host and the LinkedIn profile carry long digit runs.
+  expect(text).not.toMatch(/\+?\d[\d ().-]{8,}\d/);
+  for (const word of ['rigged', 'odds', 'casino', 'gambl', 'jackpot', 'pay the house']) {
+    expect(text.toLowerCase(), word).not.toContain(word);
+  }
+});

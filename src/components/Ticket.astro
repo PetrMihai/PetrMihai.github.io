@@ -1,0 +1,59 @@
+---
+import type { Project } from '../data/projects';
+import { STATUS_COLORS } from '../data/projects';
+import { qrPath } from '../lib/qr';
+
+interface Props {
+  project: Project;
+  /** Overrides for the Daily Brain Brief, whose stub follows its feed. */
+  stub?: Partial<Project['stub']>;
+}
+
+const { project: p } = Astro.props;
+const stub = { ...p.stub, ...Astro.props.stub };
+const titleId = `tt-${p.id}`;
+const qr = p.link?.qrLabel && !p.compact ? qrPath(p.link.href) : null;
+---
+
+<article class:list={['ticket', { 'is-compact': p.compact }]} id={`t-${p.id}`} data-id={p.id} aria-labelledby={titleId}>
+  <div class="t-main">
+    <p class="band"><span>{p.kind}</span><span class="issued"></span></p>
+    <div class="t-body">
+      <div class="t-text">
+        <h2 class="t-title" id={titleId} tabindex="-1">{p.lang ? <span lang={p.lang}>{p.name}</span> : p.name}</h2>
+        {p.gloss && <p class="t-gloss">{p.gloss}</p>}
+        <p class="t-desc">{p.description}</p>
+        {p.facts && (
+          <ul class="facts">
+            {p.facts.map((fact) => <li>{fact}</li>)}
+          </ul>
+        )}
+        <div class="built">
+          <p class="built-k">Built with</p>
+          <ul class="built-v">
+            {p.builtWith.map((item) => <li style={item.line ? `--c: var(--l-${item.line})` : undefined}>{item.label}</li>)}
+          </ul>
+        </div>
+      </div>
+      <slot />
+    </div>
+  </div>
+  <div class="t-stub">
+    <p class="band" aria-hidden="true"><span>&nbsp;</span></p>
+    <div class="stub-in">
+      <p class="stub-code" data-code>{stub.code}</p>
+      <p class="stub-status"><i class="lamp" style={`--lamp-c: ${STATUS_COLORS[stub.lamp]}`}></i><span data-status>{stub.status}</span></p>
+      {qr && p.link && (
+        <figure class="stub-qr">
+          <svg viewBox={`-3 -3 ${qr.size + 6} ${qr.size + 6}`} role="img" aria-label={p.link.qrLabel} shape-rendering="crispEdges"><path d={qr.d}></path></svg>
+          <figcaption>Scan to open it on your phone.</figcaption>
+        </figure>
+      )}
+      {p.link && (
+        <a class="cta" href={p.link.href} target="_blank" rel="noopener">{p.link.label}<svg aria-hidden="true"><use href="#i-ext"></use></svg><span class="sr-only"> (opens in a new tab)</span></a>
+      )}
+      {stub.note && <p class="stub-note" data-note>{stub.note}</p>}
+      {stub.box && <p class="stub-box">{stub.box}</p>}
+    </div>
+  </div>
+</article>
