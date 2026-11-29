@@ -2,10 +2,18 @@
 
 .bay {
   position: relative;
-  z-index: 3;
+  /* Behind the board, tucked 2px into the slot, so a ticket comes out of the board instead of lying on it. */
+  z-index: 1;
   max-width: 1130px;
-  margin: -13px auto 0;
-  padding: 0 10px;
+  margin: -2px auto -48px;
+  /* The bottom padding keeps the ticket's shadow inside the clip below. */
+  padding: 0 10px 48px;
+  /* While a ticket prints or goes back in, the part still inside the board is clipped away. */
+  overflow-y: hidden;
+  overflow-y: clip;
+}
+@media (min-width: 720px) {
+  .bay { padding: 0 24px 48px; }
 }
 /* With JavaScript, tickets stay hidden until one is printed. Without it, they are all laid out in a stack. */
 .js .bay:not(.is-ready) .ticket { display: none; }
@@ -166,7 +174,6 @@ html:not(.js) .ticket + .ticket { margin-top: 28px; }
 }
 
 @media (min-width: 900px) {
-  .bay { padding: 0 24px; }
   .ticket { grid-template-columns: minmax(0, 1fr) 236px; --notch: 12px; }
   .t-main {
     border-radius: 6px 0 0 6px;

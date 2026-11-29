@@ -63,7 +63,7 @@ The workflow also rebuilds and redeploys the site every day at 06:30 UTC, after 
 
 - [Astro](https://astro.build) 7 with TypeScript, static output, no UI framework.
 - The board, tickets, miniatures and map are rendered at build time. Small scripts in `src/scripts/` add the motion and the interactions. Without JavaScript, the board shows its final state and all four tickets are laid out one after another.
-- Motion: one flip when the page loads, the role line re-flips every 6 seconds until someone presses Pause board, and everything else answers a visitor's action. With reduced motion turned on, everything appears in its end state.
+- Motion: one flip when the page loads, the role line re-flips every 6 seconds until someone presses Pause board, and everything else answers a visitor's action. With reduced motion turned on, everything appears in its end state. `TEMPO` in `src/scripts/flap.ts` sets how fast the flaps flip; `PRINT_MS` and `RETRACT_MS` in `src/scripts/board.ts` set how fast a ticket prints out of the slot and goes back in.
 - Fonts are self-hosted with Fontsource (`src/styles/fonts.css`). The game screenshots are served as AVIF and WebP by `astro:assets`.
 - `public/og.png` is the link preview. Regenerate it with `npm run capture -- --social`.
 

@@ -184,3 +184,38 @@ test('prints as a plain CV with every project', async ({ page }) => {
   }
   await expect(page.locator('#cv .p-contact')).toBeVisible();
 });
+
+test('tickets come out of the slot from inside the board, not on top of it', async ({ page }) => {
+  await ready(page);
+  await page.locator('.slot').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const atRest = await page.evaluate(() => {
+    const board = document.querySelector('.board')!;
+    const b = board.getBoundingClientRect();
+    const slot = document.querySelector('.slot')!.getBoundingClientRect();
+    const ticket = document.querySelector('#t-daily-brain-brief')!;
+    const t = ticket.getBoundingClientRect();
+    const x = t.left + t.width / 2;
+    return {
+      slotFitsTicket: slot.left <= t.left && slot.right >= t.right,
+      boardCoversPaperTop: board.contains(document.elementFromPoint(x, b.bottom - 1)),
+      paperRightBelowBoard: ticket.contains(document.elementFromPoint(x, b.bottom + 2)),
+    };
+  });
+  expect(atRest).toEqual({ slotFitsTicket: true, boardCoversPaperTop: true, paperRightBelowBoard: true });
+
+  // As the next ticket starts printing, the part still inside the board doesn't show above it.
+  await page.locator('.dep[data-id="zilele-prietenilor"]').click();
+  const next = page.locator('#t-zilele-prietenilor');
+  await expect.poll(() => next.evaluate((el) => el.getAnimations().length)).toBeGreaterThan(0);
+  const printing = await next.evaluate((el) => {
+    el.getAnimations().forEach((a) => {
+      a.pause();
+      a.currentTime = 0;
+    });
+    window.scrollTo(0, 0);
+    const b = document.querySelector('.board')!.getBoundingClientRect();
+    const t = el.getBoundingClientRect();
+    return { reachesAboveBoard: t.top < b.top - 4, showsAboveBoard: el.contains(document.elementFromPoint(t.left + t.width / 2, b.top - 4)) };
+  });
+  expect(printing).toEqual({ reachesAboveBoard: true, showsAboveBoard: false });
+});

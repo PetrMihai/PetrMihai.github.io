@@ -1,7 +1,7 @@
 /* The board: its load flip, the clock and role line, and the tickets it prints. */
 import { $, $$, announce, hhmm, sleep } from './util';
 import { isReduced, onMotionChange } from './motion';
-import { Seg, sound } from './flap';
+import { Seg, sound, TEMPO } from './flap';
 
 const BOARDING = '#F5B83D';
 const root = document.documentElement;
@@ -176,11 +176,30 @@ let current: string | null = null;
 let openToken = 0;
 const flashTimers = new Map<string, number>();
 
-// The ticket feeds out of the slot: it slides down while the part still
-// "inside" the board stays clipped. Negative insets keep its shadow.
-const feed = (pct: number): Keyframe => ({ transform: `translateY(-${pct}%)`, clipPath: `inset(${pct}% -48px -64px -48px)` });
+// The ticket feeds out of the slot on the board's bottom edge: it slides down from behind the
+// board, and the bay clips whatever is still "inside" (see .bay in tickets.css).
+const feed = (pct: number): Keyframe => ({ transform: `translateY(-${pct}%)` });
 const PRINT: Keyframe[] = [feed(100), { ...feed(64), offset: 0.36 }, { ...feed(60), offset: 0.46 }, { ...feed(12), offset: 0.84 }, feed(0)];
-const RETRACT: Keyframe[] = [feed(0), feed(100)];
+const PRINT_MS = 1470;
+const RETRACT_MS = 650;
+/** A beat between taking one ticket back and printing the next. */
+const SWAP_GAP_MS = 160;
+
+// Pull a ticket back into the slot from wherever it is now (it may still be printing). It stays
+// inside (fill: forwards) until choose() hides it.
+async function retract(ticket: HTMLElement) {
+  const now = getComputedStyle(ticket).transform;
+  const y = now && now !== 'none' ? new DOMMatrixReadOnly(now).m42 : 0;
+  const out = Math.min(1, Math.max(0, 1 + y / (ticket.offsetHeight || 1)));
+  ticket.getAnimations().forEach((a) => a.cancel());
+  await ticket
+    .animate([{ transform: `translateY(${((out - 1) * 100).toFixed(2)}%)` }, feed(100)], {
+      duration: RETRACT_MS * out,
+      easing: 'cubic-bezier(.5,0,.75,.35)',
+      fill: 'forwards',
+    })
+    .finished.catch(() => {});
+}
 
 type From = 'board' | 'map' | 'load' | 'deeplink';
 
@@ -206,7 +225,7 @@ function boardingFlash(id: string) {
       r.status.flip(r.target.status, { color: r.target.color, per: 12, steps: [1, 2] });
       r.lamp.style.setProperty('--lamp-c', r.target.color);
       r.lamp.classList.remove('blink');
-    }, 2300),
+    }, 2300 * TEMPO),
   );
 }
 
@@ -254,10 +273,13 @@ export async function choose(id: string, { from = 'board', instant = false }: { 
   if (from !== 'load') announce(`Ticket printed: ${titleOf(ticket)}.`);
 
   if (previous && !previous.hidden && !instant && !isReduced()) {
-    await previous.animate(RETRACT, { duration: 230, easing: 'cubic-bezier(.5,0,.8,.3)' }).finished.catch(() => {});
+    await retract(previous);
+    if (token !== openToken) return;
+    await sleep(SWAP_GAP_MS);
     if (token !== openToken) return;
   }
   tickets.forEach((t) => {
+    t.getAnimations().forEach((a) => a.cancel());
     if (t !== ticket) t.hidden = true;
   });
   ticket.hidden = false;
@@ -268,7 +290,7 @@ export async function choose(id: string, { from = 'board', instant = false }: { 
   mountMini(ticket);
   if (from !== 'load') bringIntoView(from);
   if (!instant && !isReduced()) {
-    await ticket.animate(PRINT, { duration: 980, easing: 'cubic-bezier(.33,.6,.4,1)' }).finished.catch(() => {});
+    await ticket.animate(PRINT, { duration: PRINT_MS, easing: 'cubic-bezier(.33,.6,.4,1)' }).finished.catch(() => {});
     if (token !== openToken) return;
   }
   if (from === 'map') $('.t-title', ticket).focus({ preventScroll: true });

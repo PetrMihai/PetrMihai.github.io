@@ -63,7 +63,7 @@ async function tour(page, mobile) {
     await scrollTo('.b-table', mobile ? 8 : 90);
     await wait(700);
     await page.click(`.dep[data-id="${id}"]`);
-    await wait(1300);
+    await wait(2500);
   };
 
   // 1. The first ticket is printed on load: tear a page off the calendar.
@@ -149,7 +149,7 @@ async function screenshots(browser, errors) {
     await page.screenshot({ path: join(out, `${name}-full.png`), fullPage: true });
     for (const id of ['portfolio-viewer', 'zilele-prietenilor', 'own-the-house']) {
       await page.click(`.dep[data-id="${id}"]`);
-      await page.waitForTimeout(2600);
+      await page.waitForTimeout(3200);
       await page.locator(`#t-${id}`).screenshot({ path: join(out, `${name}-ticket-${id}.png`) });
       if (id === 'portfolio-viewer') {
         // The other states of the home page: the other version, and a zoomed part of the desktop page.

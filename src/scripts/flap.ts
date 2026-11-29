@@ -143,6 +143,9 @@ class Cell {
 
 /* ---------- Segments: a run of cells, hydrated from the server-rendered board ---------- */
 
+/** Every flip runs at this multiple of the prototype's timing (1.5 = the letters take 50% longer to change). */
+export const TEMPO = 1.5;
+
 export interface FlipOptions {
   color?: string;
   delay?: number;
@@ -205,7 +208,7 @@ export class Seg {
           n = rand(steps[0], steps[1]);
         }
         if (n === 0 && cell.ch === target && cell.color === color) return null;
-        return cell.run(target, color, n, delay + i * per + Math.random() * jitter, dur);
+        return cell.run(target, color, n, (delay + i * per + Math.random() * jitter) * TEMPO, dur * TEMPO);
       }),
     );
   }
